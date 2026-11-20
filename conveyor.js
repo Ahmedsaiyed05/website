@@ -1,0 +1,517 @@
+// conveyor.js — the CI/CD conveyor in the cover.
+// Commits ride a belt through build → test → scan → deploy. Each gate shows its tool and
+// does its own work (gear, test progress, laser scan, terraform apply). Failed commits are
+// kicked off the belt into a reject bin; passing ones ride a ramp into the prod server,
+// which serves live traffic to users.
+(function () {
+  'use strict';
+  var cv = document.getElementById('belt');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var root = document.documentElement;
+  var reduce = root.getAttribute('data-motion') === 'reduced';
+  var MONO = '"Geist Mono", ui-monospace, monospace';
+  var TAU = Math.PI * 2;
+
+  /* ---------------- colours (follow the theme) ---------------- */
+  var C = {};
+  function readColors() {
+    var s = getComputedStyle(root);
+    ['--bg', '--fg', '--muted', '--line', '--chip', '--ok'].forEach(function (k) { C[k.slice(2)] = s.getPropertyValue(k).trim(); });
+    var light = root.getAttribute('data-theme') === 'light';
+    C.bad = light ? '#dc2626' : '#f87171';
+    C.laser = light ? '#0891b2' : '#22d3ee';
+    C.warn = light ? '#d97706' : '#fbbf24';
+  }
+  readColors();
+  new MutationObserver(function () { readColors(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /* ---------------- tool logos as tinted sprites ---------------- */
+  var sprites = {};
+  function sprite(name, color) {
+    if (!window.fetch) return;
+    fetch('assets/icons/' + name + '.svg').then(function (r) { return r.text(); }).then(function (svg) {
+      svg = svg.replace('<svg', '<svg width="64" height="64"');
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas'); c.width = c.height = 64;
+        var x = c.getContext('2d');
+        x.drawImage(img, 0, 0, 64, 64);
+        x.globalCompositeOperation = 'source-in';
+        x.fillStyle = color; x.fillRect(0, 0, 64, 64);
+        sprites[name] = c;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }).catch(function () {});
+  }
+  var GATES = [
+    { key: 'build', label: 'build', icon: 'docker', tint: '#2496ED' },
+    { key: 'test', label: 'test', icon: 'githubactions', tint: '#2088FF' },
+    { key: 'scan', label: 'scan', icon: 'trivy', tint: '#5B8CFF' },
+    { key: 'deploy', label: 'deploy', icon: 'terraform', tint: '#844FBA' }
+  ];
+  GATES.forEach(function (g) { g.flash = 0; g.ok = true; g.kick = 0; sprite(g.icon, g.tint); });
+  sprite('nginx', '#009639');
+  sprite('googlecloud', '#4285F4');
+
+  /* ---------------- story data ---------------- */
+  var COMMITS = [
+    'feat(infra): terraform vpc module', 'fix(nginx): raise proxy timeout', 'ci: cache docker layers',
+    'chore(deps): bump base image', 'feat: cloud run autoscaling', 'fix(iam): least-privilege role',
+    'perf: gzip static assets', 'feat: n8n alert webhook', 'fix(pm2): restart on oom',
+    'ci: add sonarqube quality gate', 'feat: cloudflare waf rules', 'refactor: ansible roles'
+  ];
+  var FAILS = {
+    test: ['2 failing tests', 'lint errors', 'test timeout'],
+    scan: ['trivy: CVE-2024-3094 HIGH', 'secret detected in .env', 'snyk: vulnerable dep']
+  };
+
+  /* ---------------- state ---------------- */
+  var W = 0, H = 0, dpr = 1, small = false, G = {};
+  var pkgs = [], flyers = [], traffic = [], logs = [];
+  var deployed = 0, rejected = 0, version = 0, now = 0, spawnT = 0, tread = 0;
+  var serverFlash = 0, binShake = 0, binCount = 0, boost = 0, reqT = 0, reqCount = 0, reqRate = 0, reqWindow = 0;
+  var users = [];
+
+  function hash() { return Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'); }
+  function log(icon, text, kind) { logs.unshift({ icon: icon, text: text, kind: kind }); if (logs.length > 4) logs.length = 4; }
+
+  function layout() {
+    var r = cv.getBoundingClientRect();
+    W = r.width; H = r.height; small = W < 560;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var s = small;
+    G = {
+      by: Math.round(H * 0.6), bh: s ? 10 : 14,
+      x0: W * (s ? 0.05 : 0.05), x1: W * (s ? 0.62 : 0.66),
+      pw: s ? 34 : 52, ph: s ? 14 : 18, gw: s ? 24 : 36,
+      sw: s ? 40 : 58, sh: s ? 58 : 84,
+      sx: W * (s ? 0.73 : 0.76), ux: W * (s ? 0.93 : 0.93)
+    };
+    var fx = s ? [0.15, 0.27, 0.39, 0.51] : [0.16, 0.28, 0.40, 0.53];
+    GATES.forEach(function (g, i) { g.x = Math.round(W * fx[i]) + 0.5; });
+    G.binX = s ? (GATES[2].x + GATES[3].x) / 2 : (GATES[1].x + GATES[2].x) / 2;
+    G.binY = G.by + G.bh + (s ? 12 : 16);
+    var n = s ? 3 : 4, span = G.sh * 0.95;
+    users = [];
+    for (var i = 0; i < n; i++) users.push({ y: G.by - G.sh / 2 + (i - (n - 1) / 2) * (span / (n - 1)), pulse: 0 });
+  }
+
+  function makePkg(x) {
+    var r = Math.random();
+    return {
+      id: hash(), msg: COMMITS[Math.floor(Math.random() * COMMITS.length)], x: x,
+      failAt: r < 0.2 ? 'test' : r < 0.32 ? 'scan' : null, passed: {}, built: false
+    };
+  }
+
+  function seed() {
+    pkgs = []; flyers = []; traffic = [];
+    [0.1, 0.22, 0.34].forEach(function (f, i) {
+      var p = makePkg(W * f + i);
+      p.failAt = null;
+      GATES.forEach(function (g) { if (g.x < p.x) p.passed[g.key] = true; });
+      p.built = !!p.passed.build;
+      pkgs.push(p);
+    });
+    logs = [];
+    log('→', 'watching main' + (small ? '' : ' · ahmedsaiyed/infra'), 'info');
+  }
+
+  function gateOf(p) {
+    for (var i = 0; i < GATES.length; i++) if (Math.abs(p.x - GATES[i].x) < G.gw / 2 + G.pw * 0.35) return GATES[i];
+    return null;
+  }
+
+  /* ---------------- update ---------------- */
+  function update(dt) {
+    now += dt;
+    var v = Math.max(44, W / 14);
+    tread = (tread + v * dt) % 14;
+    serverFlash = Math.max(0, serverFlash - dt * 1.6);
+    binShake = Math.max(0, binShake - dt * 3);
+    boost = Math.max(0, boost - dt);
+    GATES.forEach(function (g) { g.flash = Math.max(0, g.flash - dt * 1.8); g.kick = Math.max(0, g.kick - dt * 3); });
+    users.forEach(function (u) { u.pulse = Math.max(0, u.pulse - dt * 3); });
+
+    // spawn
+    spawnT -= dt;
+    var crowded = pkgs.some(function (q) { return q.x < G.x0 + G.pw + 18; });
+    if (spawnT <= 0 && !crowded) {
+      spawnT = (small ? 2.2 : 1.7) + Math.random() * 0.7;
+      var np = makePkg(G.x0 + G.pw / 2 + 4);
+      pkgs.push(np);
+      log('→', np.id + ' ' + (small ? np.msg.split(':')[0] : np.msg), 'info');
+    }
+
+    // ride, front to back so packages queue behind each other
+    pkgs.sort(function (a, b) { return b.x - a.x; });
+    for (var i = 0; i < pkgs.length; i++) {
+      var p = pkgs[i], g = gateOf(p);
+      var sp = v * (g ? 0.42 : 1);
+      var nx = p.x + sp * dt;
+      if (i > 0) nx = Math.min(nx, pkgs[i - 1].x - (G.pw + 8));
+      p.x = Math.max(p.x, nx);
+      p.g = g;
+      for (var k = 0; k < GATES.length; k++) {
+        var gt = GATES[k];
+        if (!p.passed[gt.key] && p.x >= gt.x + G.gw / 2) {
+          p.passed[gt.key] = true;
+          gt.flash = 1;
+          if (p.failAt === gt.key) {
+            gt.ok = false; gt.kick = 1;
+            rejected++; binCount++;
+            var why = FAILS[gt.key][Math.floor(Math.random() * FAILS[gt.key].length)];
+            log('✗', p.id + ' rejected · ' + why, 'bad');
+            flyers.push({ kind: 'reject', p: p, t: 0, dur: 0.9, x0: p.x, y0: G.by - G.ph / 2 - 1, x1: G.binX, y1: G.binY + 4, rot: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 2) });
+            p.dead = true;
+          } else {
+            gt.ok = true;
+            if (gt.key === 'build') { p.built = true; log('✓', p.id + ' image built · ' + (40 + Math.floor(Math.random() * 60)) + 'MB', 'ok'); }
+            else if (gt.key === 'test') { var n = 38 + Math.floor(Math.random() * 12); log('✓', p.id + ' tests ' + n + '/' + n + ' passed', 'ok'); }
+            else if (gt.key === 'scan') log('✓', p.id + ' scan clean · 0 vulns', 'ok');
+            else if (gt.key === 'deploy') log('↑', p.id + ' terraform apply · rolling out', 'ok');
+          }
+          break;
+        }
+      }
+      if (!p.dead && p.x >= G.x1 - G.pw / 2) {
+        p.dead = true;
+        flyers.push({ kind: 'ship', p: p, t: 0, dur: 0.85, x0: p.x, y0: G.by - G.ph / 2 - 1, x1: G.sx, y1: G.by - G.sh * 0.55 });
+      }
+    }
+    pkgs = pkgs.filter(function (p) { return !p.dead; });
+
+    // flyers: rejected (into the bin) and shipped (into the server)
+    for (var f = flyers.length - 1; f >= 0; f--) {
+      var fl = flyers[f];
+      fl.t += dt;
+      if (fl.t >= fl.dur) {
+        if (fl.kind === 'reject') binShake = 1;
+        else {
+          deployed++; version++; serverFlash = 1; boost = 2.2;
+          log('●', fl.p.id + ' live in prod · v1.4.' + version, 'ok');
+        }
+        flyers.splice(f, 1);
+      }
+    }
+
+    // live traffic between the server and users
+    reqT -= dt;
+    var rate = 2.2 + (boost > 0 ? 5 : 0);
+    if (reqT <= 0) {
+      reqT = 1 / rate * (0.6 + Math.random() * 0.8);
+      var u = Math.floor(Math.random() * users.length);
+      traffic.push({ u: u, t: 0, dir: 'in', dur: 0.55 + Math.random() * 0.2 });
+    }
+    for (var q = traffic.length - 1; q >= 0; q--) {
+      var tr = traffic[q];
+      tr.t += dt;
+      if (tr.t >= tr.dur) {
+        if (tr.dir === 'in') { traffic[q] = { u: tr.u, t: 0, dir: 'out', dur: 0.45 + Math.random() * 0.15 }; reqCount++; }
+        else { users[tr.u].pulse = 1; traffic.splice(q, 1); }
+      }
+    }
+    reqWindow += dt;
+    if (reqWindow >= 1) { reqRate = Math.round(reqCount / reqWindow * 40); reqCount = 0; reqWindow = 0; }
+  }
+
+  /* ---------------- drawing helpers ---------------- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function icon(name, cx, cy, size) {
+    var s = sprites[name];
+    if (s) ctx.drawImage(s, cx - size / 2, cy - size / 2, size, size);
+  }
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function gear(cx, cy, r, a) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var t0 = i / 8 * TAU, t1 = (i + 0.5) / 8 * TAU;
+      ctx.lineTo(Math.cos(t0) * r * 1.3, Math.sin(t0) * r * 1.3);
+      ctx.lineTo(Math.cos(t1) * r * 1.3, Math.sin(t1) * r * 1.3);
+      ctx.lineTo(Math.cos(t1) * r, Math.sin(t1) * r);
+      ctx.lineTo(Math.cos((i + 1) / 8 * TAU) * r, Math.sin((i + 1) / 8 * TAU) * r);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  function parcel(p, x, y, scale, rot, alpha, state) {
+    var w = G.pw, h = G.ph;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    rr(-w / 2, -h / 2, w, h, 3);
+    var col = state === 'bad' ? C.bad : p.passed.scan ? C.ok : C.fg;
+    ctx.fillStyle = state === 'bad' ? C.bad : C.bg;
+    ctx.globalAlpha = alpha * (state === 'bad' ? 0.18 : 1);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+    // container stripes once the image is built
+    if (p.built && state !== 'bad') {
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.beginPath();
+      for (var sx = -w / 2 + 5; sx < w / 2 - 2; sx += 5) { ctx.moveTo(sx, -h / 2 + 2); ctx.lineTo(sx, -h / 2 + 4); }
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+    }
+    ctx.fillStyle = col;
+    ctx.font = '500 ' + (small ? 8 : 9) + 'px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(state === 'bad' ? '✗ ' + p.id.slice(0, small ? 3 : 5) : (small ? p.id.slice(0, 5) : p.id), 0, 1);
+    ctx.restore();
+  }
+
+  /* ---------------- draw ---------------- */
+  function draw() {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    var by = G.by, bh = G.bh, x0 = G.x0, x1 = G.x1, gw = G.gw;
+
+    // belt + moving tread + rollers
+    ctx.lineWidth = 1;
+    rr(x0, by, x1 - x0, bh, bh / 2);
+    ctx.fillStyle = C.chip; ctx.fill(); ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.save(); rr(x0, by, x1 - x0, bh, bh / 2); ctx.clip();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+    for (var tx = x0 - 14 + tread; tx < x1 + 14; tx += 14) { ctx.beginPath(); ctx.moveTo(tx, by + 2); ctx.lineTo(tx - 5, by + bh - 2); ctx.stroke(); }
+    ctx.restore();
+    ctx.lineWidth = 1;
+    [x0 + bh / 2, x1 - bh / 2].forEach(function (cx) {
+      var r = bh / 2 - 2, a = (tread / 14) * TAU;
+      ctx.beginPath(); ctx.arc(cx, by + bh / 2, r, 0, TAU); ctx.strokeStyle = C.muted; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, by + bh / 2); ctx.lineTo(cx + Math.cos(a) * r, by + bh / 2 + Math.sin(a) * r); ctx.stroke();
+    });
+    ctx.font = '500 ' + (small ? 9 : 10) + 'px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.muted;
+    ctx.fillText('git push', x0, by + bh + 12);
+
+    // ramp from the belt up into the server
+    var sLeft = G.sx - G.sw / 2, sTop = by + bh - G.sh;
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.6;
+    ctx.beginPath(); ctx.moveTo(x1 - 2, by + 2); ctx.quadraticCurveTo((x1 + sLeft) / 2, by - G.sh * 0.6, sLeft - 2, sTop + G.sh * 0.45); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+    // reject bin
+    var bw = small ? 30 : 42, bH = small ? 18 : 24, shake = Math.sin(now * 60) * binShake * 2;
+    ctx.save(); ctx.translate(G.binX + shake, G.binY);
+    ctx.strokeStyle = C.bad; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.moveTo(-bw / 2, 0); ctx.lineTo(-bw / 2 + 4, bH); ctx.lineTo(bw / 2 - 4, bH); ctx.lineTo(bw / 2, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-bw / 2 - 3, 0); ctx.lineTo(bw / 2 + 3, 0); ctx.stroke();
+    for (var bi = -1; bi <= 1; bi++) { ctx.beginPath(); ctx.moveTo(bi * bw / 5, 4); ctx.lineTo(bi * bw / 6, bH - 4); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C.bad; ctx.textAlign = 'center';
+    ctx.font = '500 ' + (small ? 8 : 9) + 'px ' + MONO;
+    ctx.fillText('rejected · ' + binCount, 0, bH + 9);
+    ctx.restore();
+
+    // parcels on the belt
+    pkgs.forEach(function (p) { parcel(p, p.x, by - G.ph / 2 - 1, 1, 0, 1); });
+
+    // gates (frame + tool badge + per-stage work)
+    GATES.forEach(function (g) {
+      var gx = g.x, top = by - (small ? 32 : 40), busy = pkgs.some(function (p) { return p.g === g; });
+      var col = g.flash > 0 ? (g.ok ? C.ok : C.bad) : busy ? C.fg : C.muted;
+      ctx.strokeStyle = col; ctx.lineWidth = g.flash > 0 ? 1.5 : 1; ctx.globalAlpha = g.flash > 0 || busy ? 1 : 0.75;
+      ctx.beginPath();
+      ctx.moveTo(gx - gw / 2, by + bh + 3); ctx.lineTo(gx - gw / 2, top); ctx.lineTo(gx + gw / 2, top); ctx.lineTo(gx + gw / 2, by + bh + 3);
+      ctx.stroke();
+      if (g.flash > 0) { ctx.globalAlpha = g.flash * 0.16; ctx.fillStyle = col; ctx.fillRect(gx - gw / 2, top, gw, by - top); }
+      ctx.globalAlpha = 1;
+      // tool badge
+      var bs = small ? 14 : 18, byy = top - bs / 2 - 2;
+      rr(gx - bs / 2 - 2, byy - bs / 2 - 2, bs + 4, bs + 4, 4);
+      ctx.fillStyle = C.bg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+      icon(g.icon, gx, byy, bs - 4);
+      ctx.fillStyle = g.flash > 0 ? col : C.fg; ctx.textAlign = 'center';
+      ctx.font = '500 ' + (small ? 9 : 10) + 'px ' + MONO;
+      ctx.fillText(g.label, gx, byy - bs / 2 - 9);
+
+      // stage-specific work while a package is inside
+      var inside = pkgs.filter(function (p) { return p.g === g; })[0];
+      if (g.key === 'build' && inside && !reduce) {
+        ctx.strokeStyle = C.fg; ctx.globalAlpha = 0.8;
+        gear(gx + gw / 2 + (small ? 7 : 10), top + (small ? 6 : 8), small ? 3 : 4, now * 4);
+        ctx.globalAlpha = 1;
+      }
+      if (g.key === 'test' && inside) {
+        var prog = Math.min(1, Math.max(0, (inside.x - (gx - gw / 2 - G.pw * 0.35)) / (gw + G.pw * 0.7)));
+        var tw = gw - 6;
+        ctx.strokeStyle = C.line; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(gx - tw / 2, top + 6); ctx.lineTo(gx + tw / 2, top + 6); ctx.stroke();
+        ctx.strokeStyle = inside.failAt === 'test' && prog > 0.6 ? C.bad : C.ok;
+        ctx.beginPath(); ctx.moveTo(gx - tw / 2, top + 6); ctx.lineTo(gx - tw / 2 + tw * prog, top + 6); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      if (g.key === 'scan' && inside) {
+        // laser: a cone from the emitter and a bright line sweeping over the parcel
+        var failing = inside.failAt === 'scan';
+        var lc = failing && Math.sin(now * 20) > 0 ? C.bad : C.laser;
+        var py = by - G.ph / 2 - 1, sweep = py + Math.sin(now * (reduce ? 0 : 9)) * (G.ph / 2 + 2);
+        var grad = ctx.createLinearGradient(gx, top, gx, sweep);
+        grad.addColorStop(0, lc); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.45; ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(gx - 2, top + 2); ctx.lineTo(inside.x - G.pw / 2 - 2, sweep); ctx.lineTo(inside.x + G.pw / 2 + 2, sweep); ctx.lineTo(gx + 2, top + 2); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.save();
+        ctx.shadowColor = lc; ctx.shadowBlur = 14;
+        ctx.strokeStyle = lc; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(inside.x - G.pw / 2 - 5, sweep); ctx.lineTo(inside.x + G.pw / 2 + 5, sweep); ctx.stroke();
+        // faint after-image lines trailing the sweep
+        ctx.shadowBlur = 0; ctx.lineWidth = 1;
+        for (var tl = 1; tl <= 2; tl++) {
+          ctx.globalAlpha = 0.35 / tl;
+          var ty = py + Math.sin(now * (reduce ? 0 : 9) - tl * 0.35) * (G.ph / 2 + 2);
+          ctx.beginPath(); ctx.moveTo(inside.x - G.pw / 2 - 3, ty); ctx.lineTo(inside.x + G.pw / 2 + 3, ty); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = lc; ctx.beginPath(); ctx.arc(gx, top + 2, 2.5, 0, TAU); ctx.fill();
+        if (!small) {
+          ctx.font = '500 9px ' + MONO; ctx.textAlign = 'left';
+          ctx.fillText(failing ? '⚠ CVE found' : 'scanning…', gx + gw / 2 + 5, top + 8);
+          ctx.textAlign = 'center';
+        }
+      }
+      if (g.key === 'deploy' && inside && !reduce) {
+        ctx.strokeStyle = C.ok; ctx.globalAlpha = 0.7;
+        for (var d = 0; d < 3; d++) {
+          var ph = ((now * 1.5 + d / 3) % 1);
+          ctx.globalAlpha = 0.7 * (1 - ph);
+          ctx.beginPath(); ctx.arc(gx, top + 4, 3 + ph * 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      // kicker arm that throws failed builds off the belt
+      if (g.kick > 0) {
+        var ext = Math.sin(g.kick * Math.PI) * (small ? 14 : 20);
+        ctx.strokeStyle = C.bad; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx + gw / 2, by - G.ph * 0.6); ctx.lineTo(gx + gw / 2 + ext, by - G.ph * 0.6); ctx.stroke();
+        ctx.fillStyle = C.bad; ctx.fillRect(gx + gw / 2 + ext - 1, by - G.ph * 1.1, 3, G.ph);
+        ctx.lineWidth = 1;
+      }
+    });
+
+    // flying parcels
+    flyers.forEach(function (fl) {
+      var t = Math.min(1, fl.t / fl.dur), e = ease(t);
+      if (fl.kind === 'reject') {
+        var x = fl.x0 + (fl.x1 - fl.x0) * e;
+        var y = fl.y0 + (fl.y1 - fl.y0) * t * t - Math.sin(t * Math.PI) * (small ? 22 : 34);
+        parcel(fl.p, x, y, 1 - t * 0.35, fl.rot * t, 1 - t * 0.2, 'bad');
+      } else {
+        var cx = (fl.x0 + fl.x1) / 2, cy = Math.min(fl.y0, fl.y1) - G.sh * 0.35;
+        var sx = (1 - e) * (1 - e) * fl.x0 + 2 * (1 - e) * e * cx + e * e * fl.x1;
+        var sy = (1 - e) * (1 - e) * fl.y0 + 2 * (1 - e) * e * cy + e * e * fl.y1;
+        parcel(fl.p, sx, sy, 1 - e * 0.65, 0, 1 - e * 0.5);
+      }
+    });
+
+    // prod server rack
+    var sw = G.sw, sh = G.sh, units = small ? 3 : 4, uh = (sh - 12) / units;
+    ctx.save();
+    if (serverFlash > 0) { ctx.shadowColor = C.ok; ctx.shadowBlur = 18 * serverFlash; }
+    rr(sLeft, sTop, sw, sh, 4);
+    ctx.fillStyle = C.bg; ctx.fill();
+    ctx.strokeStyle = serverFlash > 0 ? C.ok : C.fg; ctx.lineWidth = serverFlash > 0 ? 1.5 : 1; ctx.stroke();
+    ctx.restore();
+    for (var ui = 0; ui < units; ui++) {
+      var uy = sTop + 6 + ui * uh;
+      rr(sLeft + 4, uy, sw - 8, uh - 3, 2);
+      ctx.strokeStyle = C.line; ctx.stroke();
+      for (var led = 0; led < 3; led++) {
+        var on = reduce ? led === 0 : Math.sin(now * (5 + led * 3 + ui * 1.7) + ui * 2 + led) > (boost > 0 ? -0.2 : 0.3);
+        ctx.fillStyle = led === 2 && serverFlash > 0 ? C.ok : on ? (led === 1 ? C.warn : C.ok) : C.line;
+        ctx.beginPath(); ctx.arc(sLeft + 9 + led * 6, uy + (uh - 3) / 2, 1.6, 0, TAU); ctx.fill();
+      }
+      // activity bar
+      var act = reduce ? 0.5 : (0.35 + 0.35 * Math.sin(now * 3 + ui) + (boost > 0 ? 0.3 : 0));
+      ctx.fillStyle = C.muted; ctx.globalAlpha = 0.5;
+      ctx.fillRect(sLeft + sw - 8 - (sw * 0.35) * Math.min(1, act), uy + (uh - 3) / 2 - 1, (sw * 0.35) * Math.min(1, act), 2);
+      ctx.globalAlpha = 1;
+    }
+    icon('nginx', G.sx, sTop - (small ? 9 : 12), small ? 11 : 14);
+    ctx.fillStyle = C.ok; ctx.textAlign = 'center';
+    ctx.font = '500 ' + (small ? 9 : 10) + 'px ' + MONO;
+    ctx.fillText('prod', G.sx, sTop - (small ? 22 : 28));
+    ctx.fillStyle = C.muted; ctx.font = '400 ' + (small ? 8 : 9) + 'px ' + MONO;
+    ctx.fillText('v1.4.' + version, G.sx, by + bh + 12);
+
+    // users + live traffic
+    var sRight = sLeft + sw, ur = small ? 3 : 4;
+    users.forEach(function (u) {
+      ctx.setLineDash([2, 4]); ctx.strokeStyle = C.line;
+      ctx.beginPath(); ctx.moveTo(sRight + 2, sTop + sh / 2); ctx.lineTo(G.ux - ur * 2.5, u.y); ctx.stroke();
+      ctx.setLineDash([]);
+      var c = u.pulse > 0 ? C.ok : C.fg;
+      ctx.strokeStyle = c; ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(G.ux, u.y - ur * 0.8, ur, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(G.ux, u.y + ur * 2.2, ur * 1.7, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      if (u.pulse > 0 && !small) { ctx.globalAlpha = u.pulse; ctx.font = '400 8px ' + MONO; ctx.textAlign = 'left'; ctx.fillText('200', G.ux + ur * 2.2, u.y - ur); ctx.globalAlpha = 1; }
+    });
+    traffic.forEach(function (tr) {
+      var u = users[tr.u], t = Math.min(1, tr.t / tr.dur);
+      var ax = G.ux - ur * 2.5, ay = u.y, bx = sRight + 2, byy = sTop + sh / 2;
+      if (tr.dir === 'out') { var tmpx = ax, tmpy = ay; ax = bx; ay = byy; bx = tmpx; byy = tmpy; }
+      ctx.fillStyle = tr.dir === 'in' ? C.muted : C.ok;
+      ctx.beginPath(); ctx.arc(ax + (bx - ax) * t, ay + (byy - ay) * t, 1.8, 0, TAU); ctx.fill();
+    });
+    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.font = '400 ' + (small ? 8 : 9) + 'px ' + MONO;
+    ctx.fillText((reqRate || 88) + ' req/s', G.ux, by + bh + 12);
+
+    // log console (top-left)
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '400 ' + (small ? 9.5 : 11) + 'px ' + MONO;
+    var lx = small ? 12 : 18, ly = small ? 20 : 24, lh = small ? 13 : 15, maxL = small ? 3 : 4;
+    logs.slice(0, maxL).forEach(function (l, i) {
+      ctx.globalAlpha = i === 0 ? 1 : Math.max(0.25, 0.75 - i * 0.2);
+      ctx.fillStyle = l.kind === 'bad' ? C.bad : l.kind === 'ok' ? C.ok : C.muted;
+      ctx.fillText(l.icon, lx, ly + i * lh);
+      ctx.fillStyle = i === 0 ? C.fg : C.muted;
+      ctx.fillText(l.text, lx + (small ? 12 : 14), ly + i * lh);
+    });
+    ctx.globalAlpha = 1;
+
+    // counters (top-right)
+    ctx.textAlign = 'right';
+    var rx = W - (small ? 12 : 18);
+    ctx.fillStyle = C.ok; ctx.fillText('● ' + deployed + ' shipped', rx, ly);
+    ctx.fillStyle = C.bad; ctx.fillText('✗ ' + rejected + ' rejected', rx, ly + lh);
+    ctx.fillStyle = C.muted; ctx.globalAlpha = 0.8; ctx.font = '400 10px ' + MONO;
+    ctx.fillText('PIPELINE_01 · main', rx, H - 12);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------------- loop ---------------- */
+  layout(); seed();
+  var visible = true, last = 0, raf = 0;
+  function frame(t) {
+    raf = 0;
+    if (!visible) return;
+    var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
+    last = t;
+    update(dt); draw();
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf && !reduce) { last = 0; raf = requestAnimationFrame(frame); } }
+  if (reduce) {
+    log('✓', pkgs[1].id + ' tests passed', 'ok'); log('●', 'live in prod · v1.4.0', 'ok');
+    draw();
+    setTimeout(draw, 600);
+  } else {
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(cv);
+    start();
+  }
+  var rt;
+  addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { var oldW = W; layout(); if (Math.abs(oldW - W) > 40) seed(); draw(); }, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
