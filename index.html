@@ -148,7 +148,7 @@
 
       <article class="org">
         <header class="org__head">
-          <span class="org__logo mono" aria-hidden="true">E</span>
+          <img class="org__logo" src="assets/enacton.png" alt="" style="object-fit:contain">
           <h3>EnactOn Technologies</h3>
           <span class="badge"><span class="status__dot"></span>Current</span>
         </header>
@@ -171,6 +171,15 @@
               <li>Built and maintain GitHub Actions CI/CD pipelines across projects, improving release consistency by ~50%.</li>
               <li>Set up end-to-end observability: Google Cloud Ops Agent for server metrics and logs, Uptime Kuma for uptime checks, and email alerts when a site goes down or CPU spikes — paired with ClickUp so every alert lands as a tracked task.</li>
               <li>Built on-demand preview deployments for a monolithic application: GitHub Actions spins up a per-branch environment with its own database and two Next.js services for developers, plus an automatic teardown that deletes the preview server when it's no longer needed.</li>
+              <li>Built centralised observability with Grafana and Cloud Logging for 19 production servers across 9 brands, shipping PM2, Nginx and process logs with per-brand dashboards.</li>
+              <li>Cut Google Cloud monitoring and logging spend by ~85% (~$1,540 to ~$250 a month) by trimming Ops Agent metrics across 39 VMs.</li>
+              <li>Built a self-hosted, read-only Postgres MCP server giving developers secure AI access to 12 databases, with per-user tokens and read-only roles.</li>
+              <li>Rolled out real visitor IP logging behind Cloudflare to 44 Nginx servers, with backups and verification and no increase in errors.</li>
+              <li>Diagnosed and fixed a production outage caused by bot scanners exhausting PHP-FPM, using Nginx rate limiting, fail2ban, pool tuning and a VM resize.</li>
+              <li>Built website timing probes on 21 servers to separate Cloudflare network-path problems from application problems during incidents.</li>
+              <li>Deployed live content-preview environments for 5 Astro websites on Cloudflare Workers.</li>
+              <li>Analysed GCP billing with BigQuery and produced per-brand cost reports and waste lists for ~$17–20K monthly spend.</li>
+              <li>Triaged GCP alerts and service incidents, wrote root-cause reports and traced a disk leak to orphaned Puppeteer browser profiles.</li>
             </ul>
             <dl class="stats mono">
               <div><dt>uptime</dt><dd>99.9%</dd></div>
@@ -185,7 +194,7 @@
 
       <article class="org">
         <header class="org__head">
-          <span class="org__logo mono" aria-hidden="true">C</span>
+          <img class="org__logo" src="assets/cybersecurity-umbrella.png" alt="" style="object-fit:contain">
           <h3>Cybersecurity Umbrella</h3>
         </header>
         <details class="role">
