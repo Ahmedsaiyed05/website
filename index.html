@@ -236,6 +236,21 @@
       </article>
     </section>
 
+    <section class="block screen-line" id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects Terminal</h2>
+      <p class="muted">Choose a project or type <code>help</code> for commands.</p>
+      <div class="project-console">
+        <header><span aria-hidden="true">❯_</span> ahmed@portfolio <span>~/projects</span></header>
+        <div id="project-output" role="log" aria-label="Command output" tabindex="0"></div>
+        <form id="project-command">
+          <label for="project-input"><span aria-hidden="true">$</span><span class="sr-only">Portfolio command</span></label>
+          <input id="project-input" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="Enter a command">
+          <button type="submit">Run</button>
+        </form>
+      </div>
+      <div id="project-shortcuts" aria-label="Project shortcuts"></div>
+    </section>
+
     <!-- Education -->
     <section class="block screen-line" id="education" aria-labelledby="edu-h">
       <h2 id="edu-h">Education</h2>
@@ -299,6 +314,7 @@
     </svg>
   </div>
 
+  <script src="projects-terminal.js" defer></script>
   <script src="script.js" defer></script>
   <script src="motion.js" defer></script>
   <script src="fx.js" defer></script>
