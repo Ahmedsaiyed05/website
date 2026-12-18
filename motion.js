@@ -5,10 +5,11 @@
   var reduce = root.getAttribute('data-motion') === 'reduced';
   root.classList.add('motion');
 
-  // Motion toggle: device preference by default, opt-out is remembered and applied on reload
+  // Motion toggle: autoplay by default, opt-out is remembered and applied on reload
   var mt = document.getElementById('motionToggle');
   if (mt) {
-    mt.setAttribute('aria-pressed', reduce ? 'true' : 'false');
+    mt.title = reduce ? 'Play animations' : 'Pause animations';
+    mt.setAttribute('aria-label', mt.title);
     mt.addEventListener('click', function () {
       try { localStorage.setItem('motion', reduce ? 'full' : 'reduced'); } catch (e) {}
       location.reload();

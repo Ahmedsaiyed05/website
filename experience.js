@@ -17,8 +17,7 @@
 (() => {
   const profile = document.querySelector('.achievements');
   const statements = Array.from(profile.children);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (document.documentElement.dataset.motion === 'reduced' || reduced.matches) return;
+  if (document.documentElement.dataset.motion === 'reduced') return;
 
   // Stack the lines in one grid cell so longer statements reserve their space.
   statements.forEach((line, index) => {
@@ -39,9 +38,8 @@
   }
   function updatePlayback() {
     clearInterval(timer);
-    if (!document.hidden && !reduced.matches) timer = setInterval(rotate, 4600);
+    if (!document.hidden) timer = setInterval(rotate, 4600);
   }
   document.addEventListener('visibilitychange', updatePlayback);
-  reduced.addEventListener('change', updatePlayback);
   updatePlayback();
 })();

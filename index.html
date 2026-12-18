@@ -37,18 +37,18 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/geist.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/geist-mono.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4d0fc59872">
-  <link rel="stylesheet" href="motion.css?v=d8fa830c43">
+  <link rel="stylesheet" href="styles.css?v=bd9a516501">
+  <link rel="stylesheet" href="motion.css?v=6843e323b6">
   <script>
     (function () {
       var t = null;
       try { t = localStorage.getItem('theme'); } catch (e) {}
       if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      // Respect the device setting until the visitor chooses a motion mode.
+      // Autoplay the portfolio unless the visitor paused it here.
       var m = null;
       try { m = localStorage.getItem('motion'); } catch (e) {}
-      document.documentElement.setAttribute('data-motion', m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'));
+      document.documentElement.setAttribute('data-motion', m === 'reduced' ? 'reduced' : 'full');
     })();
   </script>
 </head>
@@ -87,9 +87,9 @@
       </nav>
       <div class="topbar__tools">
         <a class="icon-btn" href="https://github.com/Ahmedsaiyed05" target="_blank" rel="noopener" aria-label="GitHub profile"><svg><use href="#i-github"/></svg></a>
-        <button class="icon-btn" id="motionToggle" type="button" aria-label="Reduce motion" title="Toggle animations">
-          <svg class="t-play" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/><circle cx="12" cy="12" r="2.5"/></svg>
-          <svg class="t-still" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <button class="icon-btn" id="motionToggle" type="button" aria-label="Pause animations" title="Pause animations">
+          <svg class="t-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <svg class="t-still" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg>
         </button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle colour theme">
           <svg class="t-sun"><use href="#i-sun"/></svg><svg class="t-moon"><use href="#i-moon"/></svg>
@@ -197,7 +197,14 @@
           <circle cx="132" cy="67" r="3"/>
         </svg>
         <h2 id="exp-h"><svg aria-hidden="true"><use href="#i-briefcase"/></svg> Experience</h2>
-        <p>From cloud security to <em>DevOps</em></p>
+        <p>From <span>cloud security</span> to <em>DevOps</em></p>
+        <svg class="career-flow" viewBox="0 0 200 24" aria-hidden="true">
+          <path d="M12 2 21 5v6q0 6-9 11-9-5-9-11V5Z"/>
+          <path class="verified" pathLength="1" d="m8 11 3 3 5-6"/>
+          <path class="track" d="M29 12H159"/>
+          <path class="packet-trace" pathLength="100" d="M29 12H159"/>
+          <path class="loop" pathLength="100" d="M182 12C162-16 162 40 182 12S202 40 182 12"/>
+        </svg>
       </header>
       <div class="career-layout">
         <div class="career-nav" role="group" aria-label="Choose a role">
@@ -396,10 +403,10 @@
     </svg>
   </div>
 
-  <script src="experience.js?v=e131b34cf9" defer></script>
+  <script src="experience.js?v=5a7d350c85" defer></script>
   <script src="projects-terminal.js?v=cbbe4f7de0" defer></script>
   <script src="script.js?v=ef55589617" defer></script>
-  <script src="motion.js?v=18db9b0b74" defer></script>
+  <script src="motion.js?v=cc482af20e" defer></script>
   <script src="fx.js?v=4e1f4ac238" defer></script>
   <script src="ruler.js?v=a07cf60833" defer></script>
   <script src="belt-host.js?v=e634c74402" data-renderer="conveyor.js?v=2fc61f9779" defer></script>

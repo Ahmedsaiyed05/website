@@ -356,10 +356,8 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 .signal circle {fill:var(--bg); stroke:var(--ok); stroke-width:1.5;}
 .signal use:last-of-type {stroke:var(--ok); stroke-width:2; stroke-dasharray:13 300; stroke-dashoffset:13;}
 @keyframes signal-run {to {stroke-dashoffset:-300;}}
-@media (prefers-reduced-motion:no-preference) {
-  [data-motion="full"] .signal use:last-of-type {animation:signal-run 3.6s linear infinite;}
-  [data-motion="full"] .signal + .signal use:last-of-type {animation-delay:-1.8s;}
-}
+[data-motion="full"] .signal use:last-of-type {animation:signal-run 3.6s linear infinite;}
+[data-motion="full"] .signal + .signal use:last-of-type {animation-delay:-1.8s;}
 @media (max-width:850px) {
   .career-intro .signal {top:32px; height:44px; width:calc(50% - 78px);}
   .career-intro {padding-top:24px;}
@@ -388,4 +386,43 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
   .topbar__inner { gap:6px; padding-inline:7px; }
   .social a { font-size:12px; }
   .social svg { display:none; }
+}
+
+/* Verify the shield, transmit the result and trace the DevOps loop. */
+.career-intro { padding-bottom: 18px; }
+.career-flow {
+  display:block; width:200px; height:24px; margin:14px auto 0;
+  stroke:var(--accent); stroke-width:2; fill:none;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.career-flow .track {stroke:var(--line);}
+.career-flow .packet-trace {stroke-dasharray:12 100;}
+.career-intro p span, .career-intro em {display:inline-block;}
+[data-motion="full"] .career-flow .verified {stroke-dasharray:1; animation:verify 3.6s infinite;}
+[data-motion="full"] .career-flow .packet-trace {animation:transmit 3.6s infinite linear;}
+[data-motion="full"] .career-flow .loop {stroke-dasharray:100; animation:trace-loop 3.6s infinite;}
+[data-motion="full"] .career-intro p span {animation:secure 3.6s infinite;}
+[data-motion="full"] .career-intro em {animation:deploy-word 3.6s infinite;}
+@keyframes verify {
+  0%, 100% {stroke-dashoffset:1;}
+  16%, 90% {stroke-dashoffset:0;}
+}
+@keyframes transmit {
+  0%, 16% {stroke-dashoffset:12; opacity:0;}
+  17%, 48% {opacity:1;}
+  49%, 100% {stroke-dashoffset:-100; opacity:0;}
+}
+@keyframes trace-loop {
+  0%, 45% {stroke-dashoffset:95; opacity:.45;}
+  74%, 90% {stroke-dashoffset:0; opacity:1;}
+  100% {stroke-dashoffset:-100; opacity:.45;}
+}
+@keyframes secure {
+  0%, 45%, 100% {color:var(--fg); transform:none;}
+  14%, 23% {color:var(--accent); transform:translateY(-3px);}
+}
+@keyframes deploy-word {
+  0%, 46%, 82%, 100% {transform:none;}
+  58% {transform:translateY(-4px) scale(1.07);}
+  69% {transform:translateY(1px) scale(.99);}
 }
