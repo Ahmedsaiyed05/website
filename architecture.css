@@ -55,3 +55,12 @@
 .trend {display:flex;gap:5px;align-items:flex-end;height:80px;border-bottom:1px solid var(--muted);margin:12px 0;}
 .trend i {flex:1;background:var(--muted);border-radius:3px 3px 0 0;}
 .trend i:nth-last-child(-n+3) {background:#ca6262;}
+.case .playback {flex: none; white-space: nowrap;}
+.case .readout {position:relative;}
+.step-progress {position:absolute; top:-1px; left:0; height:2px; width:100%; background:var(--ok); transform:scaleX(0); transform-origin:left;}
+.case .playback {display:inline-flex; align-items:center; gap:7px; color:var(--fg); min-width:83px; justify-content:center;}
+.playback::before {content:""; width:6px; height:10px; border-inline:2px solid var(--ok);}
+.playback[data-paused="true"]::before {width:0; height:0; border:5px solid transparent; border-left:8px solid var(--ok); border-right:0;}
+.scene .tree span {display:inline-block; max-width:100%;}
+.scene .trend i {transform-origin:bottom;}
+.scene .scale i {transform-origin:left;}

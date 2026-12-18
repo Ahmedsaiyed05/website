@@ -16,26 +16,10 @@
   }
 
   // Staggered entrance for the top of the page
-  ['.cover', '.profile__avatar', '.profile__id p', '.overview .facts li', '.status', '.social a'].forEach(function (sel) {
+  ['.overview .facts li', '.status', '.social a'].forEach(function (sel) {
     document.querySelectorAll(sel).forEach(function (el) { el.classList.add('load'); });
   });
   document.querySelectorAll('.load').forEach(function (el, i) { el.style.setProperty('--i', i); });
-
-  // Name: letter-by-letter
-  var h1 = document.querySelector('.profile h1');
-  if (h1) {
-    var name = h1.textContent;
-    h1.setAttribute('aria-label', name);
-    h1.textContent = '';
-    Array.prototype.forEach.call(name, function (c, i) {
-      var s = document.createElement('span');
-      s.className = 'ch';
-      s.setAttribute('aria-hidden', 'true');
-      s.textContent = c === ' ' ? ' ' : c;
-      s.style.setProperty('--c', i);
-      h1.appendChild(s);
-    });
-  }
 
   // Pipeline: stages pop in, wire draws, then switches back to dashed
   document.querySelectorAll('.stage').forEach(function (g, i) { g.style.setProperty('--s', i); });
@@ -43,20 +27,6 @@
     w.addEventListener('animationend', function () { w.classList.add('drawn'); });
   });
 
-  // Typed tagline
-  var tag = document.querySelector('.profile__id p');
-  if (tag && !reduce) {
-    var full = tag.textContent;
-    tag.textContent = ' ';
-    tag.classList.add('typed');
-    var k = 0;
-    setTimeout(function type() {
-      tag.textContent = full.slice(0, ++k);
-      if (k < full.length) setTimeout(type, 28);
-    }, 1000);
-  }
-
-  // Scroll reveal
   var targets = document.querySelectorAll('.block > h2, .prose li, .stack > div, .org, .certs li, .subhead, .lead, .actions, .footer');
   targets.forEach(function (el) {
     el.classList.add('reveal');

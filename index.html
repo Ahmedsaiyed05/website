@@ -4,12 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ahmed Saiyed – DevOps Engineer & Cloud Security</title>
-  <meta name="description" content="Ahmed Saiyed — DevOps engineer building secure, automated cloud infrastructure across GCP, AWS, Hetzner and DigitalOcean. Based in Surat, India.">
+  <meta name="description" content="Ahmed Saiyed, DevOps engineer in Surat, India. Explore production monitoring for nine brands, cloud cost savings and branch previews for Next.js apps.">
   <meta name="theme-color" content="#0a0a0b">
+  <link rel="canonical" href="https://ahmedsaiyed.site/">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <link rel="preload" as="image" href="IMG_2570.jpeg" fetchpriority="high">
+  <meta property="og:type" content="website">
   <meta property="og:title" content="Ahmed Saiyed – DevOps Engineer">
-  <meta property="og:description" content="Secure, automated cloud infrastructure. CI/CD, containers, IaC and DevSecOps.">
+  <meta property="og:description" content="How I monitor 19 production servers, reduce cloud costs and build on-demand preview environments.">
   <meta property="og:url" content="https://ahmedsaiyed.site/">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230a0a0b'/><text x='32' y='42' font-size='26' font-family='monospace' font-weight='700' text-anchor='middle' fill='%23f4f4f5'>AS</text></svg>">
+  <meta property="og:image" content="https://ahmedsaiyed.site/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ahmed Saiyed, DevOps Engineer and Cloud Security, with a CI/CD pipeline illustration.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ahmedsaiyed.site/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Ahmed Saiyed, DevOps Engineer and Cloud Security, with a CI/CD pipeline illustration.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "https://ahmedsaiyed.site/",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Ahmed Saiyed",
+      "jobTitle": "DevOps Engineer",
+      "url": "https://ahmedsaiyed.site/",
+      "image": "https://ahmedsaiyed.site/IMG_2570.jpeg",
+      "sameAs": ["https://github.com/Ahmedsaiyed05", "https://www.linkedin.com/in/ahmed-saiyed-73a694294/"]
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -82,11 +107,11 @@
     <!-- Profile -->
     <section class="profile screen-line">
       <div class="profile__avatar">
-        <img src="IMG_2570.jpeg" alt="Portrait of Ahmed Saiyed" width="128" height="128">
+        <img src="IMG_2570.jpeg" fetchpriority="high" loading="eager" alt="Portrait of Ahmed Saiyed" width="128" height="128">
       </div>
       <div class="profile__id">
         <h1>Ahmed Saiyed</h1>
-        <p class="mono muted">Shipping secure, automated cloud infrastructure.</p>
+        <p class="mono muted">I run production systems for nine brands.</p>
       </div>
     </section>
 
@@ -119,9 +144,9 @@
     <section class="block screen-line" id="about" aria-labelledby="about-h">
       <h2 id="about-h" class="greeting">Hello</h2>
       <ul class="prose">
-        <li>I'm Ahmed — a DevOps engineer focused on secure, automated cloud infrastructure across <strong>GCP, AWS, Hetzner and DigitalOcean</strong>.</li>
-        <li>I run production workloads on Linux, containerise services onto Cloud Run, provision with Terraform and Ansible, and build CI/CD pipelines in GitHub Actions, GitLab CI and Jenkins.</li>
-        <li>Security is part of the pipeline, not an afterthought: IAM, GuardDuty, Trivy, Snyk and SonarQube are wired in so releases stay fast without giving up hardening.</li>
+        <li>I’m Ahmed, a DevOps engineer in Surat. I manage Linux servers across <strong>GCP, AWS, Hetzner and DigitalOcean</strong>.</li>
+        <li>I built a way for developers to test both portals against a fresh database on each branch. When testing ends, they can remove the preview and reuse the host.</li>
+        <li>When a site slows down, I compare the public request with a direct check on the server. I built those checks into 21 servers to help narrow down the cause during incidents.</li>
       </ul>
     </section>
 
@@ -143,108 +168,120 @@
     </section>
 
     <!-- Experience -->
-    <section class="block screen-line" id="experience" aria-labelledby="exp-h">
-      <h2 id="exp-h">Experience</h2>
-
-      <article class="org">
-        <header class="org__head">
-          <img class="org__logo" src="assets/enacton.png" alt="" style="object-fit:contain">
-          <h3>EnactOn Technologies</h3>
-          <span class="badge"><span class="status__dot"></span>Current</span>
-        </header>
-        <details class="role" open>
-          <summary>
-            <svg class="role__icon"><use href="#i-briefcase"/></svg>
-            <div class="role__title">
-              <h4>DevOps Engineer</h4>
-              <p class="meta mono">Full-time <i></i> <span data-start="2025-12">12.2025 — Present</span> <i></i> <span class="dur" data-start="2025-12"></span></p>
-            </div>
-            <svg class="chev"><use href="#i-chevron"/></svg>
-          </summary>
-          <div class="role__body">
-            <ul class="work-list">
-              <li><a class="architecture-link" href="architecture.html?project=ops-agent-cost"><strong>Cloud monitoring costs</strong><span>Cut monthly logging and monitoring spend by about 85%, from $1,540 to $250, by trimming Ops Agent metrics on 39 VMs.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=brand-logs"><strong>Production observability</strong><span>Built Grafana dashboards for 9 brands. Cloud Logging brings together PM2, Nginx and process logs from 19 production servers.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=branch-previews"><strong>Care and Patient previews</strong><span>Built a GitHub Actions workflow that gives each branch two Next.js apps and a database. Developers can remove a preview while the shared host stays online.</span></a></li>
+    <section class="screen-line" id="experience" aria-labelledby="exp-h">
+      <header class="career-intro">
+        <h2 id="exp-h"><svg aria-hidden="true"><use href="#i-briefcase"/></svg> Experience</h2>
+        <p>From cloud security to <em>DevOps</em></p>
+      </header>
+      <div class="career-layout">
+        <div class="career-nav" role="group" aria-label="Choose a role">
+          <button type="button" aria-controls="job-0" aria-pressed="true">
+            <strong><img src="assets/enacton.png" alt="">EnactOn Technologies</strong>
+            <span>DevOps Engineer</span><small>Dec 2025 – Present</small>
+          </button>
+          <button type="button" aria-controls="job-1" aria-pressed="false">
+            <strong><img src="assets/cybersecurity-umbrella.png" alt="">Cybersecurity Umbrella</strong>
+            <span>Cloud Operations Associate</span><small>Jun 2024 – Dec 2025</small>
+          </button>
+          <button type="button" aria-controls="job-2" aria-pressed="false">
+            <strong><img src="assets/cybersecurity-umbrella.png" alt="">Cybersecurity Umbrella</strong>
+            <span>Cloud Security Intern</span><small>Dec 2023 – Jun 2024</small>
+          </button>
+        </div>
+        <article class="career-panel" id="job-0">
+          <header><h3>DevOps Engineer</h3><small>Full-time · Dec 2025 – Present</small></header>
+          <ul>
+            <li>I run cloud infrastructure for nine brands and keep Next.js apps available through deployments and outages.</li>
+            <li>I built branch previews, automated releases and gave developers read-only AI access to Postgres.</li>
+            <li>I cut monthly monitoring costs from about $1,540 to $250 and built tools to pinpoint production issues.</li>
+          </ul>
+          <h4>Areas of work</h4>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Nginx &amp; hosting</strong><span>Next.js, Cloudflare and self-hosted apps</span></summary>
+            <ul class="project-note">
+              <li data-project="nextjs-hosting">Kept Next.js apps on Linux at about 99.9% uptime with PM2, an Nginx reverse proxy and Cloudflare TLS.</li>
+              <li data-project="visitor-ip">Restored real visitor IPs behind Cloudflare on 44 Nginx servers. Backed up and verified each change with no increase in errors.</li>
+              <li data-project="coolify">Reduced hosting costs by about 30% by running apps with Coolify on Hetzner and DigitalOcean.</li>
             </ul>
-            <details class="work-topic">
-              <summary>Infrastructure &amp; hosting<small>4 projects</small></summary>
-              <ul class="work-list">
-                <li><a class="architecture-link" href="architecture.html?project=nextjs-hosting"><strong>Next.js on Linux</strong><span>Maintained about 99.9% uptime with PM2, Nginx and Cloudflare TLS.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=cloud-run"><strong>Cloud Run pilot</strong><span>Split a monolith into Docker images for Cloud Run and cut deployment time by about 40%.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=coolify"><strong>Self-hosting</strong><span>Reduced hosting costs by about 30% by running apps with Coolify on Hetzner and DigitalOcean.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=visitor-ip"><strong>Visitor IP logging</strong><span>Restored real visitor IPs behind Cloudflare on 44 Nginx servers. Backed up and verified each change with no increase in errors.</span></a></li>
-              </ul>
-            </details>
-            <details class="work-topic">
-              <summary>Deployments &amp; automation<small>3 projects</small></summary>
-              <ul class="work-list">
-                <li><a class="architecture-link" href="architecture.html?project=github-actions"><strong>Release pipelines</strong><span>Built and maintain GitHub Actions pipelines across projects, improving release consistency by about 50%.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=astro-previews"><strong>Live content previews</strong><span>Enabled editors to preview changes across 5 Astro sites using Cloudflare Workers.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=n8n"><strong>Workflow automation</strong><span>Saved the team about 10 hours a week by automating internal tasks and third-party integrations with n8n.</span></a></li>
-              </ul>
-            </details>
-            <details class="work-topic">
-              <summary>Reliability &amp; incident response<small>5 projects</small></summary>
-              <ul class="work-list">
-                <li><a class="architecture-link" href="architecture.html?project=ec2-recovery"><strong>AWS outage recovery</strong><span>Led the response to a Gulf-region outage. Copied EBS snapshots across regions to move EC2 workloads with minimal downtime.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=php-fpm"><strong>PHP-FPM recovery</strong><span>Restored service after bots exhausted PHP workers. Added Nginx rate limits and fail2ban, tuned the pool and resized the VM.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=timing-probes"><strong>Latency diagnosis</strong><span>Built probes on 21 servers to distinguish Cloudflare network delays from application slowdowns.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=alerting"><strong>Server and uptime alerts</strong><span>Used Ops Agent and Uptime Kuma to monitor servers and sites. Routed CPU and outage alerts to email and ClickUp channels.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=disk-leak"><strong>Root-cause analysis</strong><span>Investigated GCP incidents, wrote reports and traced disk growth to abandoned Puppeteer browser profiles.</span></a></li>
-              </ul>
-            </details>
-            <details class="work-topic">
-              <summary>Database access &amp; cost reporting<small>2 projects</small></summary>
-              <ul class="work-list">
-                <li><a class="architecture-link" href="architecture.html?project=postgres-mcp"><strong>Read-only AI access</strong><span>Built a self-hosted Postgres MCP server for 12 databases. Per-user tokens and read-only roles limit developer access.</span></a></li>
-                <li><a class="architecture-link" href="architecture.html?project=billing"><strong>Cloud spend by brand</strong><span>Used BigQuery to break down $17–20K in monthly GCP costs by brand and identify waste.</span></a></li>
-              </ul>
-            </details>
-          </div>
-        </details>
-      </article>
-
-      <article class="org">
-        <header class="org__head">
-          <img class="org__logo" src="assets/cybersecurity-umbrella.png" alt="" style="object-fit:contain">
-          <h3>Cybersecurity Umbrella</h3>
-        </header>
-        <details class="role">
-          <summary>
-            <svg class="role__icon"><use href="#i-shield"/></svg>
-            <div class="role__title">
-              <h4>Cloud Operations Associate</h4>
-              <p class="meta mono">Full-time <i></i> <span>06.2024 — 12.2025</span> <i></i> <span class="dur" data-start="2024-06" data-end="2025-12"></span></p>
-            </div>
-            <svg class="chev"><use href="#i-chevron"/></svg>
-          </summary>
-          <div class="role__body">
-            <ul class="work-list">
-              <li><a class="architecture-link" href="architecture.html?project=aws-hosting"><strong>AWS hosting</strong><span>Deployed and secured .NET APIs, WordPress sites and SOC dashboards on EC2 with IIS and Nginx.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=terraform"><strong>Infrastructure as code</strong><span>Automated provisioning with Terraform so teams could recreate consistent environments.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=release-pipelines"><strong>Release automation</strong><span>Shortened release cycles with Jenkins and GitHub Actions pipelines.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=aws-security"><strong>Cloud security</strong><span>Hardened AWS environments with VPC network controls, IAM permissions and GuardDuty threat detection.</span></a></li>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Monitoring &amp; observability</strong><span>19 production servers across 9 brands</span></summary>
+            <ul class="project-note">
+              <li data-project="brand-logs">Built Grafana dashboards for 9 brands. Cloud Logging brings together PM2, Nginx and process logs from 19 production servers.</li>
+              <li data-project="alerting">Used Ops Agent and Uptime Kuma to monitor servers and sites. Routed CPU and outage alerts to email and ClickUp channels.</li>
+              <li data-project="timing-probes">Built probes on 21 servers to distinguish Cloudflare network delays from application slowdowns.</li>
             </ul>
-          </div>
-        </details>
-        <details class="role">
-          <summary>
-            <svg class="role__icon"><use href="#i-shield"/></svg>
-            <div class="role__title">
-              <h4>Cloud Security Intern</h4>
-              <p class="meta mono">Internship <i></i> <span>12.2023 — 06.2024</span> <i></i> <span class="dur" data-start="2023-12" data-end="2024-06"></span></p>
-            </div>
-            <svg class="chev"><use href="#i-chevron"/></svg>
-          </summary>
-          <div class="role__body">
-            <ul class="work-list">
-              <li><a class="architecture-link" href="architecture.html?project=aws-design"><strong>AWS architecture</strong><span>Designed AWS environments and strengthened their security controls.</span></a></li>
-              <li><a class="architecture-link" href="architecture.html?project=assessment"><strong>Security assessments</strong><span>Found vulnerabilities across 10+ systems through penetration testing and IAM reviews.</span></a></li>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Disaster recovery &amp; incidents</strong><span>EC2 recovery, PHP-FPM outages and disk leaks</span></summary>
+            <ul class="project-note">
+              <li data-project="ec2-recovery">Led the response to a Gulf-region outage. Copied EBS snapshots across regions to move EC2 workloads with minimal downtime.</li>
+              <li data-project="php-fpm">Restored service after bots exhausted PHP workers. Added Nginx rate limits and fail2ban, tuned the pool and resized the VM.</li>
+              <li data-project="disk-leak">Investigated GCP incidents, wrote reports and traced disk growth to abandoned Puppeteer browser profiles.</li>
             </ul>
-          </div>
-        </details>
-      </article>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Cloud costs</strong><span>~85% lower monitoring and logging spend</span></summary>
+            <ul class="project-note">
+              <li data-project="ops-agent-cost">Cut monthly logging and monitoring spend by about 85%, from $1,540 to $250, by trimming Ops Agent metrics on 39 VMs.</li>
+              <li data-project="billing">Used BigQuery to break down $17–20K in monthly GCP costs by brand and identify waste.</li>
+            </ul>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>CI/CD &amp; previews</strong><span>Portal deployments and live Astro previews</span></summary>
+            <ul class="project-note">
+              <li data-project="github-actions">Built and maintain GitHub Actions pipelines across projects, improving release consistency by about 50%.</li>
+              <li data-project="branch-previews">Built a GitHub Actions workflow that gives each branch its own Care and Patient portals and a database. Developers can remove a preview while the shared host stays online.</li>
+              <li data-project="astro-previews">Enabled editors to preview changes across 5 Astro sites using Cloudflare Workers.</li>
+              <li data-project="cloud-run">Split a monolith into Docker images for a Cloud Run pilot and cut deployment time by about 40%.</li>
+            </ul>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Developer tools &amp; automation</strong><span>Read-only AI access and n8n workflows</span></summary>
+            <ul class="project-note">
+              <li data-project="postgres-mcp">Built a self-hosted Postgres MCP server for 12 databases. Per-user tokens and read-only roles limit developer access.</li>
+              <li data-project="n8n">Saved the team about 10 hours a week by automating internal tasks and third-party integrations with n8n.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="career-panel" id="job-1" hidden>
+          <header><h3>Cloud Operations Associate</h3><small>Full-time · Jun 2024 – Dec 2025</small></header>
+          <ul>
+            <li>I deployed and secured APIs, WordPress sites and SOC dashboards on AWS.</li>
+            <li>I used Terraform to reproduce environments and automated releases with Jenkins and GitHub Actions.</li>
+          </ul>
+          <h4>Areas of work</h4>
+          <details class="project-row" name="experience-project">
+            <summary><strong>AWS hosting &amp; security</strong><span>EC2, IIS, Nginx and access controls</span></summary>
+            <ul class="project-note">
+              <li data-project="aws-hosting">Deployed and secured .NET APIs, WordPress sites and SOC dashboards on EC2 with IIS and Nginx.</li>
+              <li data-project="aws-security">Hardened AWS environments with VPC network controls, IAM permissions and GuardDuty threat detection.</li>
+            </ul>
+          </details>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Infrastructure &amp; delivery</strong><span>Terraform, Jenkins and GitHub Actions</span></summary>
+            <ul class="project-note">
+              <li data-project="terraform">Automated provisioning with Terraform so teams could recreate consistent environments.</li>
+              <li data-project="release-pipelines">Shortened release cycles with Jenkins and GitHub Actions pipelines.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="career-panel" id="job-2" hidden>
+          <header><h3>Cloud Security Intern</h3><small>Internship · Dec 2023 – Jun 2024</small></header>
+          <ul>
+            <li>I helped design and secure AWS environments.</li>
+            <li>I identified vulnerabilities across more than ten systems through penetration testing and IAM reviews.</li>
+          </ul>
+          <h4>Areas of work</h4>
+          <details class="project-row" name="experience-project">
+            <summary><strong>Cloud security</strong><span>AWS design and assessments across 10+ systems</span></summary>
+            <ul class="project-note">
+              <li data-project="aws-design">Designed AWS environments and strengthened their security controls.</li>
+              <li data-project="assessment">Found vulnerabilities across 10+ systems through penetration testing and IAM reviews.</li>
+            </ul>
+          </details>
+        </article>
+      </div>
     </section>
 
     <section class="block screen-line" id="projects" aria-labelledby="projects-heading">
@@ -270,7 +307,7 @@
           <summary>
             <svg class="role__icon"><use href="#i-cap"/></svg>
             <div class="role__title">
-              <h4>Amity University</h4>
+              <h3>Amity University</h3>
               <p class="meta mono"><span>07.2024 — Present</span> <i></i> BCA, Information Technology</p>
             </div>
             <svg class="chev"><use href="#i-chevron"/></svg>
@@ -325,6 +362,7 @@
     </svg>
   </div>
 
+  <script src="experience.js" defer></script>
   <script src="projects-terminal.js" defer></script>
   <script src="script.js" defer></script>
   <script src="motion.js" defer></script>

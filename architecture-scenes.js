@@ -8,7 +8,7 @@ const architectureScenes = (() => {
   const cells = (total, filled, tone = '') => '<div aria-hidden="true" class="cells">' + Array.from({length:total},(_,i) => `<i style="--i:${i}" class="${i<filled?'filled '+tone:''}"></i>`).join('')+'</div>';
   const table = (head, rows) => '<table><thead><tr>'+head.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const badge = (text, tone='good') => `<span class="tag ${tone}">${text}</span>`;
-  const tree = lines => '<pre class="tree">'+lines.join('\n')+'</pre>';
+  const tree = lines => '<pre class="tree">'+lines.map(line=>'<span>'+line+'</span>').join('\n')+'</pre>';
   const compare = (left,right) => '<div class="split">'+left+right+'</div>';
   const service = (name, state) => row(name, state, state==='online'?'good':'');
   return {

@@ -1,6 +1,6 @@
 # Experience walkthroughs
 
-The portfolio helps a visitor understand what Ahmed operated, what changed and how he measured the result. Each of the 23 Experience links opens a self-contained walkthrough. The current role leads with three examples of impact. Four expandable topics hold the other 14 projects. Earlier roles expand separately.
+The portfolio helps a visitor understand what Ahmed operated, what changed and how he measured the result. Visitors choose one of three roles and see a short summary followed by topic dropdowns. The three roles group 17, 4 and 2 projects into six, two and one topics respectively. Each dropdown shows one text bullet per project. Keep diagrams and playback controls on the standalone architecture pages.
 
 ## Visual direction
 
@@ -13,8 +13,8 @@ Use the existing typography, light and dark colours, and compact controls. The h
 
 ## Editing and verification
 
-The link in index.html, the walkthrough in architecture-data.js and the renderer in architecture-scenes.js share a project ID. Keep the renderer in sync with the order of the walkthrough steps. The shared controls in architecture.js support automatic playback, pausing, step selection and a text walkthrough. Use architecture.css for the scenes and styles.css for the Experience list.
+The data-project attribute in index.html, the walkthrough in architecture-data.js and the renderer in architecture-scenes.js share a project ID. Keep the renderer in sync with the order of the walkthrough steps. The role selector lives in experience.js. The standalone architecture page uses walkthrough.js. Its shared controls support automatic playback, pausing, step selection and a text walkthrough. Use architecture.css for the scenes and styles.css for the Experience list.
 
 Use public-safe examples. Label illustrative measurements and uncertain topologies. Keep the Cloud Run experiment labelled as a proof of concept. The figures for deployment speed, hosting savings and release consistency come from the portfolio owner and need separate supporting records.
 
-Serve the repository with python -m http.server 4173 --bind 127.0.0.1 and open /#experience. Check the three visible examples, expand every topic and role, and verify that each project loads at desktop and mobile widths. Check a complete playback cycle and a manually selected step in both themes.
+Serve the repository with python -m http.server 4173 --bind 127.0.0.1 and open /#experience. Select each role, expand every topic, and verify that each bullet is readable at desktop and mobile widths. Check a complete playback cycle and a manually selected step in both themes.
