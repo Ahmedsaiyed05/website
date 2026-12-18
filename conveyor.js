@@ -295,14 +295,15 @@
       ctx.stroke();
     }
 
-    function person(x, direction, kneeling, accent, phase, flash) {
+    function person(x, direction, kneeling, accent, phase, flash, failed) {
       ctx.save();
       ctx.translate(x, G.by + G.bh);
       ctx.scale(direction * scale, scale);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       var cycle = now * 2.4 + phase;
-      var writing = reduce ? 0.7 : Math.max(flash, (1 + Math.sin(cycle)) / 2);
+      // Keep the wrist on a continuous path even when a result arrives mid-stroke.
+      var writing = reduce ? 0.7 : (1 + Math.sin(cycle)) / 2;
       var reach = Math.sin(now * 3.2);
       var hip = kneeling ? 49 : 39;
 
@@ -366,16 +367,19 @@
         line([-2, -7, 2, -7], accent, 2.5);
         for (var row = -3; row <= 3; row += 3) line([-3, row, 3, row], C.muted, .9);
         ctx.restore();
-        var tip = 15 + writing * 2.6 * Math.sin(now * 19 + phase);
-        var penY = -17 + 5 * writing;
-        line([-4, -14, 1, -6, tip - 5, penY - 2], C.fg, 3);
-        line([tip - 8, penY - 6, tip, penY], accent, 2);
-        circle(tip - 5, penY - 3, 1.7, C.bg, C.fg);
+        var tip = 16 + writing * 1.6 * Math.sin(now * 8 + phase);
+        var penY = -16 + 3 * writing;
+        var wristX = tip - 5, wristY = penY - 4;
+        line([-4, -14, 1, -6, wristX, wristY], C.fg, 3);
+        circle(wristX, wristY, 1.8, C.bg, C.fg);
+        var pen = [tip - 10, penY - 8, tip, penY];
+        line(pen, C.bg, 4);
+        line(pen, accent, 2.2);
         if (flash > 0) {
           ctx.globalAlpha = flash;
-          if (accent === C.bad) {
-            line([11, -30, 17, -24], accent, 1.6);
-            line([17, -30, 11, -24], accent, 1.6);
+          if (failed) {
+            line([11, -30, 17, -24], C.bad, 1.6);
+            line([17, -30, 11, -24], C.bad, 1.6);
           } else {
             line([10, -27, 13, -24, 19, -31], accent, 1.6);
           }
@@ -386,7 +390,7 @@
 
     person(Math.max(W * .16, G.x0 + (small ? 49 : 62)), 1, true, C.warn, 0, 0);
     person(small ? W * .32 : scan.x + 20 * scale, small ? 1 : -1, false,
-      result.flash && !result.ok ? C.bad : C.laser, 0, result.flash);
+      C.laser, 0, result.flash, !result.ok);
     person(G.sx - G.sw / 2 - 26 * scale, 1, false, C.ok, 2.6, serverFlash);
   }
 
