@@ -162,32 +162,45 @@
             <svg class="chev"><use href="#i-chevron"/></svg>
           </summary>
           <div class="role__body">
-            <ul class="bullets">
-              <li>Deploy and run Next.js applications on Linux with PM2 behind an Nginx reverse proxy, with SSL/TLS via Cloudflare — holding ~99.9% uptime.</li>
-              <li>Led emergency response to an AWS Gulf-region outage, migrating EC2 workloads cross-region by snapshotting and copying EBS volumes with minimal downtime.</li>
-              <li>Containerised a monolithic server into a multi-image Docker build on GCP Cloud Run, cutting deployment time by ~40%.</li>
-              <li>Rolled out self-hosted apps with Coolify across Hetzner and DigitalOcean, lowering hosting costs by ~30%.</li>
-              <li>Automated internal processes and third-party integrations with n8n, saving the team ~10 hours a week.</li>
-              <li>Built and maintain GitHub Actions CI/CD pipelines across projects, improving release consistency by ~50%.</li>
-              <li>Set up end-to-end observability: Google Cloud Ops Agent for server metrics and logs, Uptime Kuma for uptime checks, and email alerts when a site goes down or CPU spikes — paired with ClickUp so every alert lands as a tracked task.</li>
-              <li>Built on-demand preview deployments for a monolithic application: GitHub Actions spins up a per-branch environment with its own database and two Next.js services for developers, plus an automatic teardown that deletes the preview server when it's no longer needed.</li>
-              <li>Built centralised observability with Grafana and Cloud Logging for 19 production servers across 9 brands, shipping PM2, Nginx and process logs with per-brand dashboards.</li>
-              <li>Cut Google Cloud monitoring and logging spend by ~85% (~$1,540 to ~$250 a month) by trimming Ops Agent metrics across 39 VMs.</li>
-              <li>Built a self-hosted, read-only Postgres MCP server giving developers secure AI access to 12 databases, with per-user tokens and read-only roles.</li>
-              <li>Rolled out real visitor IP logging behind Cloudflare to 44 Nginx servers, with backups and verification and no increase in errors.</li>
-              <li>Diagnosed and fixed a production outage caused by bot scanners exhausting PHP-FPM, using Nginx rate limiting, fail2ban, pool tuning and a VM resize.</li>
-              <li>Built website timing probes on 21 servers to separate Cloudflare network-path problems from application problems during incidents.</li>
-              <li>Deployed live content-preview environments for 5 Astro websites on Cloudflare Workers.</li>
-              <li>Analysed GCP billing with BigQuery and produced per-brand cost reports and waste lists for ~$17–20K monthly spend.</li>
-              <li>Triaged GCP alerts and service incidents, wrote root-cause reports and traced a disk leak to orphaned Puppeteer browser profiles.</li>
+            <ul class="work-list">
+              <li><a class="architecture-link" href="architecture.html?project=ops-agent-cost"><strong>Cloud monitoring costs</strong><span>Cut monthly logging and monitoring spend by about 85%, from $1,540 to $250, by trimming Ops Agent metrics on 39 VMs.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=brand-logs"><strong>Production observability</strong><span>Built Grafana dashboards for 9 brands. Cloud Logging brings together PM2, Nginx and process logs from 19 production servers.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=branch-previews"><strong>Care and Patient previews</strong><span>Built a GitHub Actions workflow that gives each branch two Next.js apps and a database. Developers can remove a preview while the shared host stays online.</span></a></li>
             </ul>
-            <dl class="stats mono">
-              <div><dt>uptime</dt><dd>99.9%</dd></div>
-              <div><dt>faster deploys</dt><dd>~40%</dd></div>
-              <div><dt>lower hosting cost</dt><dd>~30%</dd></div>
-              <div><dt>saved / week</dt><dd>~10h</dd></div>
-            </dl>
-            <div class="chips"><span class="chip">Linux</span><span class="chip">Nginx</span><span class="chip">PM2</span><span class="chip">Cloudflare</span><span class="chip">AWS EC2</span><span class="chip">Cloud Run</span><span class="chip">Docker</span><span class="chip">Coolify</span><span class="chip">n8n</span><span class="chip">GitHub Actions</span><span class="chip">Google Cloud Ops Agent</span><span class="chip">Uptime Kuma</span><span class="chip">ClickUp</span><span class="chip">Next.js</span></div>
+            <details class="work-topic">
+              <summary>Infrastructure &amp; hosting<small>4 projects</small></summary>
+              <ul class="work-list">
+                <li><a class="architecture-link" href="architecture.html?project=nextjs-hosting"><strong>Next.js on Linux</strong><span>Maintained about 99.9% uptime with PM2, Nginx and Cloudflare TLS.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=cloud-run"><strong>Cloud Run pilot</strong><span>Split a monolith into Docker images for Cloud Run and cut deployment time by about 40%.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=coolify"><strong>Self-hosting</strong><span>Reduced hosting costs by about 30% by running apps with Coolify on Hetzner and DigitalOcean.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=visitor-ip"><strong>Visitor IP logging</strong><span>Restored real visitor IPs behind Cloudflare on 44 Nginx servers. Backed up and verified each change with no increase in errors.</span></a></li>
+              </ul>
+            </details>
+            <details class="work-topic">
+              <summary>Deployments &amp; automation<small>3 projects</small></summary>
+              <ul class="work-list">
+                <li><a class="architecture-link" href="architecture.html?project=github-actions"><strong>Release pipelines</strong><span>Built and maintain GitHub Actions pipelines across projects, improving release consistency by about 50%.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=astro-previews"><strong>Live content previews</strong><span>Enabled editors to preview changes across 5 Astro sites using Cloudflare Workers.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=n8n"><strong>Workflow automation</strong><span>Saved the team about 10 hours a week by automating internal tasks and third-party integrations with n8n.</span></a></li>
+              </ul>
+            </details>
+            <details class="work-topic">
+              <summary>Reliability &amp; incident response<small>5 projects</small></summary>
+              <ul class="work-list">
+                <li><a class="architecture-link" href="architecture.html?project=ec2-recovery"><strong>AWS outage recovery</strong><span>Led the response to a Gulf-region outage. Copied EBS snapshots across regions to move EC2 workloads with minimal downtime.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=php-fpm"><strong>PHP-FPM recovery</strong><span>Restored service after bots exhausted PHP workers. Added Nginx rate limits and fail2ban, tuned the pool and resized the VM.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=timing-probes"><strong>Latency diagnosis</strong><span>Built probes on 21 servers to distinguish Cloudflare network delays from application slowdowns.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=alerting"><strong>Server and uptime alerts</strong><span>Used Ops Agent and Uptime Kuma to monitor servers and sites. Routed CPU and outage alerts to email and ClickUp channels.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=disk-leak"><strong>Root-cause analysis</strong><span>Investigated GCP incidents, wrote reports and traced disk growth to abandoned Puppeteer browser profiles.</span></a></li>
+              </ul>
+            </details>
+            <details class="work-topic">
+              <summary>Database access &amp; cost reporting<small>2 projects</small></summary>
+              <ul class="work-list">
+                <li><a class="architecture-link" href="architecture.html?project=postgres-mcp"><strong>Read-only AI access</strong><span>Built a self-hosted Postgres MCP server for 12 databases. Per-user tokens and read-only roles limit developer access.</span></a></li>
+                <li><a class="architecture-link" href="architecture.html?project=billing"><strong>Cloud spend by brand</strong><span>Used BigQuery to break down $17–20K in monthly GCP costs by brand and identify waste.</span></a></li>
+              </ul>
+            </details>
           </div>
         </details>
       </article>
@@ -207,13 +220,12 @@
             <svg class="chev"><use href="#i-chevron"/></svg>
           </summary>
           <div class="role__body">
-            <ul class="bullets">
-              <li>Deployed and secured .NET Web APIs, WordPress sites and SOC dashboards on AWS using IIS, EC2 and Nginx.</li>
-              <li>Automated infrastructure provisioning with Terraform for consistent, repeatable environments.</li>
-              <li>Implemented CI/CD pipelines with Jenkins and GitHub Actions, accelerating release cycles.</li>
-              <li>Integrated DevSecOps practices across AWS VPC, IAM and GuardDuty to harden the estate.</li>
+            <ul class="work-list">
+              <li><a class="architecture-link" href="architecture.html?project=aws-hosting"><strong>AWS hosting</strong><span>Deployed and secured .NET APIs, WordPress sites and SOC dashboards on EC2 with IIS and Nginx.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=terraform"><strong>Infrastructure as code</strong><span>Automated provisioning with Terraform so teams could recreate consistent environments.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=release-pipelines"><strong>Release automation</strong><span>Shortened release cycles with Jenkins and GitHub Actions pipelines.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=aws-security"><strong>Cloud security</strong><span>Hardened AWS environments with VPC network controls, IAM permissions and GuardDuty threat detection.</span></a></li>
             </ul>
-            <div class="chips"><span class="chip">AWS</span><span class="chip">EC2</span><span class="chip">IIS</span><span class="chip">Nginx</span><span class="chip">Terraform</span><span class="chip">Jenkins</span><span class="chip">GitHub Actions</span><span class="chip">GuardDuty</span><span class="chip">IAM</span></div>
           </div>
         </details>
         <details class="role">
@@ -226,11 +238,10 @@
             <svg class="chev"><use href="#i-chevron"/></svg>
           </summary>
           <div class="role__body">
-            <ul class="bullets">
-              <li>Designed AWS solutions and hardened cloud security across the environment.</li>
-              <li>Ran penetration testing and IAM governance, uncovering vulnerabilities across 10+ systems.</li>
+            <ul class="work-list">
+              <li><a class="architecture-link" href="architecture.html?project=aws-design"><strong>AWS architecture</strong><span>Designed AWS environments and strengthened their security controls.</span></a></li>
+              <li><a class="architecture-link" href="architecture.html?project=assessment"><strong>Security assessments</strong><span>Found vulnerabilities across 10+ systems through penetration testing and IAM reviews.</span></a></li>
             </ul>
-            <div class="chips"><span class="chip">AWS</span><span class="chip">IAM</span><span class="chip">Penetration Testing</span><span class="chip">Vulnerability Assessment</span></div>
           </div>
         </details>
       </article>

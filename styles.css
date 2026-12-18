@@ -274,3 +274,28 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 #project-command input { flex: 1; min-width: 0; background: transparent; color: var(--fg); border: 0; font: 16px var(--mono); padding: 6px; }
 #project-command button, #project-shortcuts button { cursor: pointer; padding: 7px 12px; font: 14px var(--mono); border: 1px solid var(--line); border-radius: 5px; background: var(--chip); color: var(--fg); }
 #project-shortcuts { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+
+/* Experience highlights and topic disclosures */
+#experience .role__body { gap: 0; }
+.work-list { margin: 0; padding: 0; list-style: none; }
+.architecture-link { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; padding: 13px 4px; }
+.architecture-link strong { font-size: 15px; font-weight: 550; }
+.architecture-link span { grid-column: 1; font-size: 14px; line-height: 1.55; color: var(--chip-fg); max-width: 68ch; }
+.architecture-link::after { content: "↗"; grid-column: 2; grid-row: 1; color: var(--muted); }
+.architecture-link:hover { text-decoration: none; }
+.architecture-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.architecture-link:hover::after { color: var(--ok); }
+.architecture-link:focus-visible { outline-offset: -2px; }
+.work-list li + li { border-top: 1px solid var(--line-soft); }
+.work-topic { border-top: 1px solid var(--line); }
+.work-topic:last-child { border-bottom: 1px solid var(--line); }
+.work-topic > summary { align-items: center; padding: 13px 4px; font-size: 14px; font-weight: 500; }
+.work-topic small { margin-left: auto; color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
+.work-topic > summary::after { content: "+"; color: var(--muted); font: 17px var(--mono); }
+.work-topic[open] > summary::after { content: "−"; }
+.work-topic[open] > summary, .work-topic > summary:hover { background: var(--hover); }
+.work-topic .work-list { margin: 4px 0 14px 8px; border-left: 1px solid var(--line); padding-left: 12px; }
+@media (max-width: 430px) {
+  .work-topic > summary { gap: 6px; }
+  .work-topic small { font-size: 10px; }
+}

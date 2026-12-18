@@ -14,21 +14,24 @@
     const command = raw.trim();
     if (!command) return;
     const [verb, ...args] = command.toLowerCase().split(/\s+/);
-    if (verb === 'clear' && !args.length) {
+    if (['clear', 'cls'].includes(verb) && !args.length) {
       output.replaceChildren();
       return;
     }
     let reply;
     if (verb === 'cat') {
       const project = projects.get(args.join(' ').replace(/\.json$/, ''));
-      reply = project ? [project[0], project[1], '', project[2]].join('\n') : 'Use cat <project>. Type list for project names.';
+      reply = project ? [project[0], project[1], '', project[2]].join('\n') : 'Use cat <project>. Type ls for project names.';
     } else {
       const responses = new Map([
         ['list', [...projects].map(([id, info]) => id + '  —  ' + info[0]).join('\n')],
-        ['help', 'list           Show all projects\ncat <project>  Read a project\ncontact        Show email address\nclear          Clear the terminal'],
+        ['ls', [...projects.keys()].join('\n')],
+        ['pwd', '/portfolio/projects'],
+        ['whoami', 'Ahmed Saiyed · DevOps Engineer'],
+        ['help', 'ls / list      Project names / details\ncat <project>  Read a project\npwd / whoami   Folder / profile\ncontact        Email\nclear / cls    Clear screen\nhelp / ?       This guide'],
         ['contact', 'Ahmed Saiyed · ahmed.saiyed05@gmail.com']
       ]);
-      reply = responses.get(command.toLowerCase()) ?? 'Unknown command. Type help for available commands.';
+      reply = responses.get(command === '?' ? 'help' : command.toLowerCase()) ?? 'Unknown command. Type help for available commands.';
     }
     const entry = document.createElement('section');
     const prompt = document.createElement('p');
