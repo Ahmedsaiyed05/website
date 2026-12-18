@@ -42,7 +42,7 @@
     entry.append(prompt, result);
     output.append(entry);
     if (output.children.length > 50) output.firstElementChild.remove();
-    output.scrollTop = output.scrollHeight;
+    if (output.children.length > 1) output.scrollTop = output.scrollHeight;
   }
 
   document.querySelector('#project-command').addEventListener('submit', event => {

@@ -1,13 +1,18 @@
 // ruler.js — scroll ruler in the left gutter (wide screens only).
 // Ticks map the whole page; long ticks mark sections. A pointer tracks the scroll position, nearby ticks swell like a magnifier, and clicking or
 // dragging on the ruler scrubs through the page.
-(function () {
+(function initRuler() {
   'use strict';
+  var desktop = matchMedia('(min-width: 1400px)');
+  if (!desktop.matches) {
+    desktop.addEventListener('change', initRuler, {once:true});
+    return;
+  }
   var root = document.documentElement;
   var reduce = root.getAttribute('data-motion') === 'reduced';
   var SECTIONS = [
     ['top', 'intro'], ['about', 'about'], ['stack', 'stack'],
-    ['experience', 'experience'], ['education', 'education'], ['contact', 'contact']
+    ['experience', 'experience'], ['projects', 'projects'], ['education', 'education'], ['contact', 'contact']
   ];
   var COUNT = 64;
 
@@ -50,13 +55,14 @@
   function measure() {
     H = track.getBoundingClientRect().height;
     maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    ticks.forEach(function (t) { t.classList.remove('is-major'); });
+    var majors = new Set();
     labels.forEach(function (l) {
       var y = l.target.getBoundingClientRect().top + scrollY - 70;
       l.f = Math.min(1, Math.max(0, y / maxScroll));
       var idx = Math.round(l.f * (COUNT - 1));
-      ticks.forEach(function (t, k) { if (k === idx) t.classList.add('is-major'); });
+      majors.add(idx);
     });
+    ticks.forEach(function (t, k) { t.classList.toggle("is-major", majors.has(k)); });
     // Lay labels out in px with a minimum gap so they never overlap
     var GAP = 22, ys = labels.map(function (l) { return l.f * H; });
     for (var a = 1; a < ys.length; a++) ys[a] = Math.max(ys[a], ys[a - 1] + GAP);
@@ -120,6 +126,7 @@
   track.addEventListener('pointerup', function () { dragging = false; });
 
   measure(); onScroll(); cur = goal; paint(cur);
+  new ResizeObserver(function () { measure(); onScroll(); }).observe(document.querySelector('main'));
   addEventListener('scroll', onScroll, { passive: true });
   var rt;
   addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measure(); onScroll(); }, 100); });

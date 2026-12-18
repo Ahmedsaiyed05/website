@@ -1,9 +1,9 @@
 /* Motion layer — loaded after styles.css. Everything is disabled under prefers-reduced-motion. */
-@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
-@keyframes letter { from { opacity: 0; transform: translateY(0.5em) rotate(4deg); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes letter { from { opacity: 0; transform: translateY(0.5em) rotate(4deg); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
-@keyframes hatch { to { background-position: 32px 0; } }
+@keyframes hatch { to { transform: translateX(32px); } }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--ok) 0%, transparent); } }
 @keyframes stageOn { 0%, 30%, 100% { stroke: var(--muted); stroke-opacity: .7; } 8%, 20% { stroke: var(--fg); stroke-opacity: 1; } }
 @keyframes ring { to { transform: rotate(360deg); } }
@@ -16,7 +16,15 @@
 .motion .wire { stroke-dasharray: 700; stroke-dashoffset: 700; animation: draw 1.6s ease forwards .2s; }
 .motion .wire.drawn { stroke-dasharray: 3 4; stroke-dashoffset: 0; animation: none; }
 .status__dot { animation: pulse 2.4s ease-in-out infinite; }
-.hatch { animation: hatch 6s linear infinite; }
+[data-motion="full"] .hatch { clip-path: inset(0); }
+[data-motion="full"] .hatch::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -32px;
+  background-image: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 8px);
+  animation: hatch 6s linear infinite;
+}
+[data-motion="full"] .hatch { background: none; }
 
 .profile__avatar { position: relative; }
 .profile__avatar::before { content: ""; position: absolute; inset: -7px; border-radius: 999px; border: 1px dashed var(--muted); opacity: .55; animation: ring 24s linear infinite; }
@@ -67,6 +75,7 @@ html:not([data-motion="reduced"]) { scroll-behavior: smooth; }
   mask: var(--src) center / contain no-repeat;
   transition: transform .2s cubic-bezier(.2,.7,.2,1);
 }
+.ico:not([style*="--src"]) { visibility: hidden; }
 .chip--logo:hover .ico { transform: scale(1.18) rotate(-6deg); }
 
 .wordmark { max-width: 1200px; margin: 8px auto 0; padding: 0 16px; overflow: hidden; height: clamp(90px, 16vw, 210px); user-select: none; }

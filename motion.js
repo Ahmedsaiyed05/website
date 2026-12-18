@@ -5,7 +5,7 @@
   var reduce = root.getAttribute('data-motion') === 'reduced';
   root.classList.add('motion');
 
-  // Motion toggle: full motion by default, opt-out is remembered and applied on reload
+  // Motion toggle: device preference by default, opt-out is remembered and applied on reload
   var mt = document.getElementById('motionToggle');
   if (mt) {
     mt.setAttribute('aria-pressed', reduce ? 'true' : 'false');
@@ -108,5 +108,5 @@
     links.forEach(function (l) { l.classList.toggle('active', l === cur); });
   }
   addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  requestAnimationFrame(onScroll);
 })();

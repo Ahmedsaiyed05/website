@@ -3,56 +3,21 @@
 // does its own work (gear, test progress, laser scan, terraform apply). Failed commits are
 // kicked off the belt into a reject bin; passing ones ride a ramp into the prod server,
 // which serves live traffic to users.
-(function () {
+function createConveyor(cv, settings) {
   'use strict';
-  var cv = document.getElementById('belt');
-  if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
-  var root = document.documentElement;
-  var reduce = root.getAttribute('data-motion') === 'reduced';
+  var reduce = settings.reduce;
+  var C = settings.colors;
   var MONO = '"Geist Mono", ui-monospace, monospace';
   var TAU = Math.PI * 2;
-
-  /* ---------------- colours (follow the theme) ---------------- */
-  var C = {};
-  function readColors() {
-    var s = getComputedStyle(root);
-    ['--bg', '--fg', '--muted', '--line', '--chip', '--ok'].forEach(function (k) { C[k.slice(2)] = s.getPropertyValue(k).trim(); });
-    var light = root.getAttribute('data-theme') === 'light';
-    C.bad = light ? '#dc2626' : '#f87171';
-    C.laser = light ? '#0891b2' : '#22d3ee';
-    C.warn = light ? '#d97706' : '#fbbf24';
-  }
-  readColors();
-  new MutationObserver(function () { readColors(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
-  /* ---------------- tool logos as tinted sprites ---------------- */
   var sprites = {};
-  function sprite(name, color) {
-    if (!window.fetch) return;
-    fetch('assets/icons/' + name + '.svg').then(function (r) { return r.text(); }).then(function (svg) {
-      svg = svg.replace('<svg', '<svg width="64" height="64"');
-      var img = new Image();
-      img.onload = function () {
-        var c = document.createElement('canvas'); c.width = c.height = 64;
-        var x = c.getContext('2d');
-        x.drawImage(img, 0, 0, 64, 64);
-        x.globalCompositeOperation = 'source-in';
-        x.fillStyle = color; x.fillRect(0, 0, 64, 64);
-        sprites[name] = c;
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }).catch(function () {});
-  }
   var GATES = [
-    { key: 'build', label: 'build', icon: 'docker', tint: '#2496ED' },
-    { key: 'test', label: 'test', icon: 'githubactions', tint: '#2088FF' },
-    { key: 'scan', label: 'scan', icon: 'trivy', tint: '#5B8CFF' },
-    { key: 'deploy', label: 'deploy', icon: 'terraform', tint: '#844FBA' }
+    { key: 'build', label: 'build', icon: 'docker' },
+    { key: 'test', label: 'test', icon: 'githubactions' },
+    { key: 'scan', label: 'scan', icon: 'trivy' },
+    { key: 'deploy', label: 'deploy', icon: 'terraform' }
   ];
-  GATES.forEach(function (g) { g.flash = 0; g.ok = true; g.kick = 0; sprite(g.icon, g.tint); });
-  sprite('nginx', '#009639');
-  sprite('googlecloud', '#4285F4');
+  GATES.forEach(function (g) { g.flash = 0; g.ok = true; g.kick = 0; });
 
   /* ---------------- story data ---------------- */
   var COMMITS = [
@@ -77,9 +42,9 @@
   function log(icon, text, kind) { logs.unshift({ icon: icon, text: text, kind: kind }); if (logs.length > 4) logs.length = 4; }
 
   function layout() {
-    var r = cv.getBoundingClientRect();
+    var r = settings;
     W = r.width; H = r.height; small = W < 560;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = settings.dpr;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var s = small;
@@ -629,15 +594,37 @@
   if (reduce) {
     log('✓', pkgs[1].id + ' tests passed', 'ok'); log('●', 'live in prod · v1.4.0', 'ok');
     draw();
-    setTimeout(draw, 600);
-  } else {
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(cv);
-    start();
-  }
-  var rt;
-  addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { var oldW = W; layout(); if (Math.abs(oldW - W) > 40) seed(); draw(); }, 120);
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-})();
+  } else start();
+
+  return function receive(message) {
+    if (message.redraw) {
+      draw();
+    } else if (message.bitmap) {
+      sprites[message.name] = message.bitmap;
+      if (reduce) draw();
+    } else if (message.settings) {
+      settings = message.settings;
+      C = settings.colors;
+      if (settings.width !== W || settings.height !== H || settings.dpr !== dpr) {
+        var oldW = W;
+        layout();
+        if (Math.abs(oldW - W) > 40) seed();
+      }
+      draw();
+    } else {
+      visible = message.visible;
+      if (visible) start();
+    }
+  };
+}
+
+if (typeof document === 'undefined') {
+  self.onmessage = function ({data}) {
+    const receive = createConveyor(data.surface, data.settings);
+    self.onmessage = event => receive(event.data);
+    self.postMessage('ready');
+    const mono = new FontFace('Geist Mono', 'url(assets/geist-mono.woff2)', {weight:'400 500'});
+    self.fonts.add(mono);
+    mono.load().then(() => receive({redraw:true})).catch(() => {});
+  };
+}

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0a0a0b">
   <link rel="canonical" href="https://ahmedsaiyed.site/">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
-  <link rel="preload" as="image" href="IMG_2570.jpeg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ahmed Saiyed – DevOps Engineer">
   <meta property="og:description" content="How I monitor 19 production servers, reduce cloud costs and build on-demand preview environments.">
@@ -30,26 +30,25 @@
       "name": "Ahmed Saiyed",
       "jobTitle": "DevOps Engineer",
       "url": "https://ahmedsaiyed.site/",
-      "image": "https://ahmedsaiyed.site/IMG_2570.jpeg",
+      "image": "https://ahmedsaiyed.site/assets/portrait.webp",
       "sameAs": ["https://github.com/Ahmedsaiyed05", "https://www.linkedin.com/in/ahmed-saiyed-73a694294/"]
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=c971def151">
-  <link rel="stylesheet" href="motion.css">
+  <link rel="preload" as="font" type="font/woff2" href="assets/geist.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/geist-mono.woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=4d0fc59872">
+  <link rel="stylesheet" href="motion.css?v=d8fa830c43">
   <script>
     (function () {
       var t = null;
       try { t = localStorage.getItem('theme'); } catch (e) {}
       if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
-      // Full motion by default (the site's pipeline is the point); the nav toggle stores an opt-out.
+      // Respect the device setting until the visitor chooses a motion mode.
       var m = null;
       try { m = localStorage.getItem('motion'); } catch (e) {}
-      document.documentElement.setAttribute('data-motion', m === 'reduced' ? 'reduced' : 'full');
+      document.documentElement.setAttribute('data-motion', m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'));
     })();
   </script>
 </head>
@@ -78,10 +77,11 @@
 
   <header class="topbar">
     <div class="rail topbar__inner">
-      <a class="mark" href="#top" aria-label="Ahmed Saiyed, home">AS</a>
+      <a class="mark" href="#top" aria-label="AS — Ahmed Saiyed, home">AS</a>
       <nav class="nav" aria-label="Sections">
         <a href="#stack">Stack</a>
         <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
         <a href="#education">Education</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -107,11 +107,18 @@
     <!-- Profile -->
     <section class="profile screen-line">
       <div class="profile__avatar">
-        <img src="IMG_2570.jpeg" fetchpriority="high" loading="eager" alt="Portrait of Ahmed Saiyed" width="128" height="128">
+        <img src="assets/portrait.webp" fetchpriority="high" loading="eager" alt="Portrait of Ahmed Saiyed" width="128" height="128">
       </div>
       <div class="profile__id">
         <h1>Ahmed Saiyed</h1>
-        <p class="mono muted">I run production systems for nine brands.</p>
+        <p class="mono muted achievements">
+          <span>I run production systems for nine brands.</span>
+          <span hidden>I cut monitoring costs by about 85%.</span>
+          <span hidden>I built dashboards for 19 servers.</span>
+          <span hidden>I automated 10 hours of work a week.</span>
+          <span hidden>I built preview environments for five Astro sites.</span>
+          <span hidden>I gave developers read-only AI access to 12 databases.</span>
+        </p>
       </div>
     </section>
 
@@ -136,6 +143,7 @@
       <a href="https://www.linkedin.com/in/ahmed-saiyed-73a694294/" target="_blank" rel="noopener"><svg><use href="#i-linkedin"/></svg>LinkedIn<svg class="arrow"><use href="#i-arrow"/></svg></a>
       <a href="https://github.com/Ahmedsaiyed05" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub<svg class="arrow"><use href="#i-arrow"/></svg></a>
       <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ahmed.saiyed05@gmail.com&amp;su=Hello%20Ahmed" target="_blank" rel="noopener"><svg><use href="#i-mail"/></svg>Email<svg class="arrow"><use href="#i-arrow"/></svg></a>
+      <a href="assets/Ahmed-Saiyed-Resume.pdf" download>Résumé <span class="arrow" aria-hidden="true">↓</span></a>
     </section>
 
     <div class="hatch screen-line" aria-hidden="true"></div>
@@ -145,7 +153,7 @@
       <h2 id="about-h" class="greeting">Hello</h2>
       <ul class="prose">
         <li>I’m Ahmed, a DevOps engineer in Surat. I manage Linux servers across <strong>GCP, AWS, Hetzner and DigitalOcean</strong>.</li>
-        <li>I built a way for developers to test both portals against a fresh database on each branch. When testing ends, they can remove the preview and reuse the host.</li>
+        <li>I built a way for developers to test the Care and Patient portals against a fresh database on each branch. When testing ends, they can remove the preview and reuse the host.</li>
         <li>When a site slows down, I compare the public request with a direct check on the server. I built those checks into 21 servers to help narrow down the cause during incidents.</li>
       </ul>
     </section>
@@ -170,21 +178,39 @@
     <!-- Experience -->
     <section class="screen-line" id="experience" aria-labelledby="exp-h">
       <header class="career-intro">
+        <svg class="signal" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">
+          <g id="signal-lines">
+            <path d="M0 12 H86 L116 42 H204"/>
+            <path d="M0 50 H160 L181 71 H232"/>
+            <path d="M0 88 H54 L75 67 H132"/>
+          </g>
+          <use href="#signal-lines"/>
+          <circle cx="204" cy="42" r="3"/>
+          <circle cx="232" cy="71" r="3"/>
+          <circle cx="132" cy="67" r="3"/>
+        </svg>
+        <svg class="signal" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">
+          <use href="#signal-lines"/>
+          <use href="#signal-lines"/>
+          <circle cx="204" cy="42" r="3"/>
+          <circle cx="232" cy="71" r="3"/>
+          <circle cx="132" cy="67" r="3"/>
+        </svg>
         <h2 id="exp-h"><svg aria-hidden="true"><use href="#i-briefcase"/></svg> Experience</h2>
         <p>From cloud security to <em>DevOps</em></p>
       </header>
       <div class="career-layout">
         <div class="career-nav" role="group" aria-label="Choose a role">
           <button type="button" aria-controls="job-0" aria-pressed="true">
-            <strong><img src="assets/enacton.png" alt="">EnactOn Technologies</strong>
+            <strong><img src="assets/enacton.webp" width="20" height="20" loading="lazy" alt="">EnactOn Technologies</strong>
             <span>DevOps Engineer</span><small>Dec 2025 – Present</small>
           </button>
           <button type="button" aria-controls="job-1" aria-pressed="false">
-            <strong><img src="assets/cybersecurity-umbrella.png" alt="">Cybersecurity Umbrella</strong>
+            <strong><img src="assets/cybersecurity-umbrella.webp" width="20" height="20" loading="lazy" alt="">Cybersecurity Umbrella</strong>
             <span>Cloud Operations Associate</span><small>Jun 2024 – Dec 2025</small>
           </button>
           <button type="button" aria-controls="job-2" aria-pressed="false">
-            <strong><img src="assets/cybersecurity-umbrella.png" alt="">Cybersecurity Umbrella</strong>
+            <strong><img src="assets/cybersecurity-umbrella.webp" width="20" height="20" loading="lazy" alt="">Cybersecurity Umbrella</strong>
             <span>Cloud Security Intern</span><small>Dec 2023 – Jun 2024</small>
           </button>
         </div>
@@ -297,6 +323,14 @@
         </form>
       </div>
       <div id="project-shortcuts" aria-label="Project shortcuts"></div>
+      <h3 class="subhead">Case studies</h3>
+      <ul class="prose case-links">
+        <li><a href="architecture.html?project=ops-agent-cost">How I cut monitoring costs from $1,540 to $250 a month</a></li>
+        <li><a href="architecture.html?project=brand-logs">Monitoring 19 production servers across nine brands</a></li>
+        <li><a href="architecture.html?project=branch-previews">Building branch previews for two Next.js portals</a></li>
+        <li><a href="architecture.html?project=postgres-mcp">Read-only AI access to 12 Postgres databases</a></li>
+        <li><a href="architecture.html?project=php-fpm">Restoring service after a PHP-FPM outage</a></li>
+      </ul>
     </section>
 
     <!-- Education -->
@@ -362,12 +396,12 @@
     </svg>
   </div>
 
-  <script src="experience.js?v=d5c01b642a" defer></script>
-  <script src="projects-terminal.js" defer></script>
-  <script src="script.js" defer></script>
-  <script src="motion.js?v=4bc89ada19" defer></script>
-  <script src="fx.js" defer></script>
-  <script src="ruler.js" defer></script>
-  <script src="conveyor.js?v=c1b56cd9f5" defer></script>
+  <script src="experience.js?v=e131b34cf9" defer></script>
+  <script src="projects-terminal.js?v=cbbe4f7de0" defer></script>
+  <script src="script.js?v=ef55589617" defer></script>
+  <script src="motion.js?v=18db9b0b74" defer></script>
+  <script src="fx.js?v=4e1f4ac238" defer></script>
+  <script src="ruler.js?v=a07cf60833" defer></script>
+  <script src="belt-host.js?v=e634c74402" data-renderer="conveyor.js?v=2fc61f9779" defer></script>
 </body>
 </html>

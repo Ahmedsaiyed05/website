@@ -1,3 +1,15 @@
+@font-face {
+  font-family: Geist;
+  src: url("assets/geist.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("assets/geist-mono.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
 /* ahmedsaiyed.site — see DESIGN.md for the system */
 :root {
   --bg: #0a0a0b;
@@ -139,7 +151,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 .status__dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); flex: none; }
 
 /* Social row */
-.social { display: grid; grid-template-columns: repeat(3, 1fr); }
+.social { display: grid; grid-template-columns: repeat(4, 1fr); }
 .social a { display: flex; align-items: center; gap: 8px; padding: 14px var(--pad); font-size: 14px; font-weight: 500; }
 .social a + a { border-left: 1px solid var(--line); }
 .social a:hover { background: var(--hover); text-decoration: none; }
@@ -231,7 +243,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 /* Footer */
 .footer { padding: 20px var(--pad) 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; }
 .footer p { margin: 0; }
-.footer a { color: var(--fg); }
+.footer a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
 
 /* ===================== Wide screens: use the side space ===================== */
@@ -278,9 +290,9 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 
 /* Role selector and inline project walkthroughs */
 #experience { --accent: var(--ok); }
-.career-intro { text-align:center; padding:38px var(--pad); background:radial-gradient(var(--line) .7px, transparent .85px) center/10px 10px; }
+.career-intro { position:relative; text-align:center; padding:38px var(--pad); background:radial-gradient(var(--line) .7px, transparent .85px) center/10px 10px; }
 .career-intro h2 { display:inline-flex; align-items:center; gap:8px; font:500 13px var(--mono); }
-.career-intro svg { width:16px; height:16px; color:var(--accent); }
+.career-intro h2 svg { width:16px; height:16px; color:var(--accent); }
 .career-intro p { margin:12px 0 0; font-size:clamp(28px,3.5vw,46px); line-height:1.15; font-weight:550; letter-spacing:-.045em; }
 .career-intro em { color:var(--accent); font-style:normal; }
 .career-layout { display:grid; grid-template-columns: minmax(246px,26%) minmax(0,1fr); border-top:1px solid var(--line); }
@@ -328,3 +340,52 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
 .project-note li { max-width:72ch; }
 .project-note li + li { margin-top:9px; }
 .project-note li::marker { color:var(--muted); }
+
+.achievements {display:grid; line-height:1.55;}
+.achievements span {grid-area:1 / 1; align-self:center;}
+.achievements [aria-hidden="true"] {opacity:0;}
+.career-intro .signal {
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:clamp(0px,calc(50% - 8em),24%); height:100px;
+  font-size:clamp(28px,3.5vw,46px);
+  fill:none; stroke:color-mix(in srgb,var(--ok) 32%,var(--line));
+  pointer-events:none;
+}
+.career-intro .signal + .signal {left:auto; right:0; transform:translateY(-50%) rotate(180deg);}
+.signal path {vector-effect:non-scaling-stroke;}
+.signal circle {fill:var(--bg); stroke:var(--ok); stroke-width:1.5;}
+.signal use:last-of-type {stroke:var(--ok); stroke-width:2; stroke-dasharray:13 300; stroke-dashoffset:13;}
+@keyframes signal-run {to {stroke-dashoffset:-300;}}
+@media (prefers-reduced-motion:no-preference) {
+  [data-motion="full"] .signal use:last-of-type {animation:signal-run 3.6s linear infinite;}
+  [data-motion="full"] .signal + .signal use:last-of-type {animation-delay:-1.8s;}
+}
+@media (max-width:850px) {
+  .career-intro .signal {top:32px; height:44px; width:calc(50% - 78px);}
+  .career-intro {padding-top:24px;}
+  .career-intro p {margin-top:22px;}
+}
+@media (max-width:370px) {
+  .profile__avatar {width:88px; height:88px;}
+  .profile h1 {font-size:22px;}
+  .achievements {font-size:12px;}
+}
+
+.case-links a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.case-links a:hover { text-decoration-color: var(--ok); }
+@media (max-width: 640px) {
+  .nav a[href="#education"] { display:none; }
+  .topbar__inner { gap:10px; padding-inline:12px; }
+  .nav { gap:10px; font-size:13px; }
+}
+@media (max-width: 460px) {
+  .topbar__tools > a, .nav a[href="#stack"] { display:none; }
+  .social a { padding-inline:4px; justify-content:center; gap:4px; }
+}
+@media (max-width: 355px) {
+  .nav { gap:8px; font-size:12px; }
+  .topbar__tools { gap:0; }
+  .topbar__inner { gap:6px; padding-inline:7px; }
+  .social a { font-size:12px; }
+  .social svg { display:none; }
+}

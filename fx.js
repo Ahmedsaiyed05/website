@@ -24,17 +24,36 @@
     'Google Cloud Ops Agent': ['googlecloud', '#4285F4'], 'Uptime Kuma': ['uptimekuma', '#5CDD8B'],
     'ClickUp': ['clickup', '#7B68EE'], 'Next.js': ['nextdotjs', null]
   };
-  document.querySelectorAll('.chip').forEach(function (chip) {
-    var hit = ICONS[chip.textContent.trim()];
-    if (!hit) return;
-    var i = document.createElement('span');
-    i.className = 'ico';
-    i.setAttribute('aria-hidden', 'true');
-    i.style.setProperty('--src', 'url("assets/icons/' + hit[0] + '.svg")');
-    if (hit[1]) i.style.setProperty('--c', hit[1]);
-    chip.insertBefore(i, chip.firstChild);
-    chip.classList.add('chip--logo');
-  });
+  const icons = [];
+  function prepareIcons() {
+    document.querySelectorAll('.chip').forEach(function (chip) {
+      var hit = ICONS[chip.textContent.trim()];
+      if (!hit) return;
+      var i = document.createElement('span');
+      i.className = 'ico';
+      i.setAttribute('aria-hidden', 'true');
+      icons.push([i, hit[0]]);
+      if (hit[1]) i.style.setProperty('--c', hit[1]);
+      chip.insertBefore(i, chip.firstChild);
+      chip.classList.add('chip--logo');
+    });
+  }
+  prepareIcons();
+  function addIcons() {
+    for (const [icon, name] of icons) {
+      icon.style.setProperty('--src', 'url("assets/icons/' + name + '.svg")');
+    }
+  }
+  const stack = document.getElementById('stack');
+  if (stack && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      addIcons();
+    }, {rootMargin:'400px'});
+    observer.observe(stack);
+  } else addIcons();
+
 
 
   /* ------------------------------------------------------------------

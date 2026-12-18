@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ahmedsaiyed.site/</loc></url>
+  <url><loc>https://ahmedsaiyed.site/architecture.html?project=ops-agent-cost</loc></url>
+  <url><loc>https://ahmedsaiyed.site/architecture.html?project=brand-logs</loc></url>
+  <url><loc>https://ahmedsaiyed.site/architecture.html?project=branch-previews</loc></url>
+  <url><loc>https://ahmedsaiyed.site/architecture.html?project=postgres-mcp</loc></url>
+  <url><loc>https://ahmedsaiyed.site/architecture.html?project=php-fpm</loc></url>
 </urlset>
