@@ -260,6 +260,68 @@ function createConveyor(cv, settings) {
       ctx.stroke();
     }
 
+    function helmet(accent) {
+      circle(0, 0, 6.2, C.bg, C.fg);
+      circle(3.6, 0, .6, C.fg, C.fg);
+      ctx.beginPath();
+      ctx.arc(0, -2, 6.8, Math.PI, TAU);
+      ctx.fillStyle = accent; ctx.fill();
+      line([-7, -2, 9, -2], accent, 2);
+      line([-1, -8, -1, -5], C.bg, 1);
+    }
+
+    // The deploy technician braces on two rungs and adjusts the gate's lower mount.
+    function ladderTech(x) {
+      ctx.save();
+      ctx.translate(x, G.by + G.bh);
+      ctx.scale(scale, scale);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      var accent = '#a78bfa';
+      var turn = reduce ? 0 : Math.sin(now * 4.2);
+      var gripX = -12 + turn * 5;
+      var gripY = Math.sqrt(15 * 15 - (gripX + 14) * (gripX + 14));
+
+      line([-4, 67, 26, 67], C.line, 2);
+      for (var rail = -12; rail <= 8; rail += 20) {
+        line([rail, 2, rail + 13, 66], C.muted, 2.2);
+        line([rail + 12, 64, rail + 13, 66], accent, 3);
+      }
+      for (var y = 9; y < 66; y += 10) {
+        var left = -12 + (y - 2) * 13 / 64;
+        line([left, y, left + 20, y], C.muted, 1.6);
+      }
+
+      // Boots stay planted as the technician leans into each turn.
+      line([9, 33, 17, 43, 14, 56], C.muted, 4.5);
+      line([15, 57, 9, 57], C.fg, 3);
+      line([4, 33, -4, 37, 2, 46], C.fg, 4.5);
+      line([3, 47, -3, 47], C.fg, 3);
+      ctx.save();
+      ctx.translate(7, 34);
+      ctx.rotate(-.18 + turn * .05);
+      rr(-6, -17, 13, 19, 3);
+      ctx.fillStyle = C.chip; ctx.fill();
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.stroke();
+      line([-5, -4, 6, -4], accent, 2.5);
+      line([3, -15, 3, -6], accent, 1.8);
+      ctx.translate(0, -23);
+      ctx.scale(-.9, .9);
+      ctx.rotate(-.38 + turn * .09);
+      helmet(accent);
+      ctx.restore();
+
+      line([9, 21, 17, 27, 14, 32], C.fg, 3);
+      circle(14, 32, 1.7, C.chip, C.fg);
+      line([1, 21, -6, 24 + turn * 2, gripX, gripY], C.fg, 3);
+      line([-14, 0, gripX, gripY], C.bg, 4);
+      line([-14, 0, gripX, gripY], accent, 2);
+      circle(-14, 0, 3, C.chip, C.muted);
+      circle(-14, 0, .9, GATES[3].flash > 0 ? C.ok : accent, accent);
+      circle(gripX, gripY, 2, C.bg, C.fg);
+      ctx.restore();
+    }
+
     function person(x, direction, kneeling, accent, phase, flash, failed) {
       ctx.save();
       ctx.translate(x, G.by + G.bh);
@@ -298,13 +360,7 @@ function createConveyor(cv, settings) {
       ctx.save();
       ctx.translate(1, -26);
       ctx.rotate(kneeling ? -.55 : -.42 + writing * .94);
-      circle(0, 0, 6.2, C.bg, C.fg);
-      circle(3.6, 0, .6, C.fg, C.fg);
-      ctx.beginPath();
-      ctx.arc(0, -2, 6.8, Math.PI, TAU);
-      ctx.fillStyle = accent; ctx.fill();
-      line([-7, -2, 9, -2], accent, 2);
-      line([-1, -8, -1, -5], C.bg, 1);
+      helmet(accent);
       ctx.restore();
 
       if (kneeling) {
@@ -356,7 +412,9 @@ function createConveyor(cv, settings) {
     person(Math.max(W * .16, G.x0 + (small ? 49 : 62)), 1, true, C.warn, 0, 0);
     person(small ? W * .32 : scan.x + 20 * scale, small ? 1 : -1, false,
       C.laser, 0, result.flash, !result.ok);
-    person(G.sx - G.sw / 2 - 26 * scale, 1, false, C.ok, 2.6, serverFlash);
+    ladderTech(small ? W * .58 : GATES[3].x + 25 * scale);
+    var serverX = small ? G.sx - 10 * scale : G.sx - G.sw / 2 - 26 * scale;
+    person(serverX, 1, false, C.ok, 2.6, serverFlash);
   }
 
   function draw() {
@@ -528,9 +586,9 @@ function createConveyor(cv, settings) {
     icon('nginx', G.sx, sTop - (small ? 9 : 12), small ? 11 : 14);
     ctx.fillStyle = C.ok; ctx.textAlign = 'center';
     ctx.font = '500 ' + (small ? 9 : 10) + 'px ' + MONO;
-    ctx.fillText('prod', G.sx, sTop - (small ? 22 : 28));
+    ctx.fillText(small ? 'prod · v1.4.' + version : 'prod', G.sx, sTop - (small ? 22 : 28));
     ctx.fillStyle = C.muted; ctx.font = '400 ' + (small ? 8 : 9) + 'px ' + MONO;
-    ctx.fillText('v1.4.' + version, G.sx, by + bh + 12);
+    if (!small) ctx.fillText('v1.4.' + version, G.sx, by + bh + 12);
 
     // users + live traffic
     var sRight = sLeft + sw, ur = small ? 3 : 4;
@@ -575,7 +633,7 @@ function createConveyor(cv, settings) {
     ctx.fillStyle = C.ok; ctx.fillText('● ' + deployed + ' shipped', rx, ly);
     ctx.fillStyle = C.bad; ctx.fillText('✗ ' + rejected + ' rejected', rx, ly + lh);
     ctx.fillStyle = C.muted; ctx.globalAlpha = 0.8; ctx.font = '400 10px ' + MONO;
-    ctx.fillText('PIPELINE_01 · main', rx, H - 12);
+    ctx.fillText('PIPELINE_01 · main', rx, H - (small ? 6 : 12));
     ctx.globalAlpha = 1;
   }
 
