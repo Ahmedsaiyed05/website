@@ -270,6 +270,126 @@
   }
 
   /* ---------------- draw ---------------- */
+  // Crew coordinates are relative to the underside of the belt, facing right.
+  function drawCrew() {
+    var scale = Math.min(1.15, (H - G.by - G.bh - 8) / 70, W / 445);
+    var test = GATES[1], scan = GATES[2];
+    var result = test.flash > scan.flash ? test : scan;
+
+    function line(points, paint, thickness) {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (var i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = thickness;
+      ctx.stroke();
+    }
+
+    function circle(x, y, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+
+    function person(x, direction, kneeling, accent, phase, flash) {
+      ctx.save();
+      ctx.translate(x, G.by + G.bh);
+      ctx.scale(direction * scale, scale);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      var cycle = now * 2.4 + phase;
+      var writing = reduce ? 0.7 : Math.max(flash, (1 + Math.sin(cycle)) / 2);
+      var reach = Math.sin(now * 3.2);
+      var hip = kneeling ? 49 : 39;
+
+      // Boots, trouser legs and a bent knee resting on the ground.
+      line([-15, 67, 17, 67], C.line, 2);
+      if (kneeling) {
+        line([-3, hip, 0, 63, -15, 63], C.muted, 5);
+        line([-15, 64, -17, 58], C.fg, 3);
+        line([3, hip, 14, 47, 15, 63], C.fg, 5);
+        line([14, 65, 20, 65], C.fg, 3);
+      } else {
+        line([-3, hip, -6, 64], C.muted, 5);
+        line([3, hip, 6, 64], C.fg, 5);
+        line([-7, 65, -1, 65], C.muted, 3);
+        line([5, 65, 12, 65], C.fg, 3);
+      }
+
+      ctx.translate(0, hip);
+      ctx.rotate(kneeling ? .2 + reach * .04 : .025 * Math.sin(cycle));
+      rr(-7, -20, 14, 22, 4);
+      ctx.fillStyle = C.chip; ctx.fill();
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.stroke();
+      line([-6, -5, 6, -5], accent, 2.5);
+      line([3, -18, 3, -7], accent, 1.7);
+
+      // Turn from the equipment to the notebook as a result comes in.
+      ctx.save();
+      ctx.translate(1, -26);
+      ctx.rotate(kneeling ? -.55 : -.42 + writing * .94);
+      circle(0, 0, 6.2, C.bg, C.fg);
+      circle(3.6, 0, .6, C.fg, C.fg);
+      ctx.beginPath();
+      ctx.arc(0, -2, 6.8, Math.PI, TAU);
+      ctx.fillStyle = accent; ctx.fill();
+      line([-7, -2, 9, -2], accent, 2);
+      line([-1, -8, -1, -5], C.bg, 1);
+      ctx.restore();
+
+      if (kneeling) {
+        line([-4, -15, -7, -5, 10, -3], C.fg, 3);
+        // A wrench pivots at a fixed bolt under the moving tread.
+        var boltX = x + 22 * scale;
+        ctx.restore();
+        ctx.save();
+        ctx.translate(boltX, G.by + G.bh + 1);
+        ctx.scale(scale, scale);
+        var grip = -3 + reach * 4;
+        line([-12, 35, -5, 29, grip, 16], C.fg, 3);
+        line([grip, 17, 0, 0], C.muted, 3);
+        circle(0, 0, 3, C.chip, C.muted);
+        circle(grip, 16, 2, C.bg, C.fg);
+      } else {
+        line([5, -15, 10, -6, 19, -10], C.muted, 3);
+        // Tilt the pad towards its owner and move the pen tip along the paper.
+        ctx.save();
+        ctx.translate(16, -14);
+        ctx.rotate(.32);
+        rr(-5, -7, 11, 15, 1.5);
+        ctx.fillStyle = C.bg; ctx.fill();
+        ctx.strokeStyle = C.fg; ctx.lineWidth = 1.3; ctx.stroke();
+        line([-2, -7, 2, -7], accent, 2.5);
+        for (var row = -3; row <= 3; row += 3) line([-3, row, 3, row], C.muted, .9);
+        ctx.restore();
+        var tip = 15 + writing * 2.6 * Math.sin(now * 19 + phase);
+        var penY = -17 + 5 * writing;
+        line([-4, -14, 1, -6, tip - 5, penY - 2], C.fg, 3);
+        line([tip - 8, penY - 6, tip, penY], accent, 2);
+        circle(tip - 5, penY - 3, 1.7, C.bg, C.fg);
+        if (flash > 0) {
+          ctx.globalAlpha = flash;
+          if (accent === C.bad) {
+            line([11, -30, 17, -24], accent, 1.6);
+            line([17, -30, 11, -24], accent, 1.6);
+          } else {
+            line([10, -27, 13, -24, 19, -31], accent, 1.6);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    person(Math.max(W * .16, G.x0 + (small ? 49 : 62)), 1, true, C.warn, 0, 0);
+    person(small ? W * .32 : scan.x + 20 * scale, small ? 1 : -1, false,
+      result.flash && !result.ok ? C.bad : C.laser, 0, result.flash);
+    person(G.sx - G.sw / 2 - 26 * scale, 1, false, C.ok, 2.6, serverFlash);
+  }
+
   function draw() {
     if (!W) return;
     ctx.clearRect(0, 0, W, H);
@@ -464,6 +584,8 @@
     });
     ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.font = '400 ' + (small ? 8 : 9) + 'px ' + MONO;
     ctx.fillText((reqRate || 88) + ' req/s', G.ux, by + bh + 12);
+
+    drawCrew();
 
     // log console (top-left)
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
